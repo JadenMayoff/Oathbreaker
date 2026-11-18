@@ -187,15 +187,16 @@ The level and score sit in the top corners, with the hearts next to the score, s
 
 ### 🖼️ Images
 
-- The sprite sheet, hearts, and arrows come from [CS50's Breakout](https://github.com/games50/breakout) by Colton Ogden.
+- The sprite sheets come from [Tiny RPG Character Asset Pack 01](https://zerie.itch.io/tiny-rpg-character-asset-pack) 
+and [Tiny RPG Character Asset Pack 02](https://zerie.itch.io/tiny-rpg-character-asset-pack-02) by Zerie.
 
 ### ✏️ Fonts
 
-- [Joystix](https://www.dafont.com/joystix.font) by Typodermic Fonts for all the text.
+- [MedievalSharp](https://fonts.google.com/specimen/MedievalSharp?preview.script=Latn) by Wojciech Kalinowski for all the text.
 
 ### 🔊 Sounds
 
-- The sound effects and music come from [CS50's Breakout](https://github.com/games50/breakout) by Colton Ogden.
+- The sound effects and music come from [Dark Fantasy Souls-like](https://mauriciopazp.itch.io/dark-fantasy-soulslike-sfx-pack) by Mauricio Paz.
 
 ## 📦 Code Packages
 
