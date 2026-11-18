@@ -24,11 +24,6 @@ Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will
 
 ---
 
-# Sample Proposal - Breakout
-
-> [!note]
-> This is the proposal for the Breakout you built this semester, written as if it didn't exist yet. It's a solo contract. A duo or trio contract looks the same, just with more features and techniques.
-
 ## ✒️ Pitch
 
 _Oathbreaker_ is a 2.5D top-down Souls like game. The player can chose between a default Knight and a Knight Templar as their playable character. They can move up, left, down, right using `W`, `A`, `S`, and `D`, and fight waves of enemies along the same horizontal lane (left and right combat only)
