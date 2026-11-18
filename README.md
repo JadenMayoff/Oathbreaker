@@ -35,8 +35,6 @@ _Breakout_ is an arcade game. The player moves a paddle along the bottom of the 
 
 ## 📜 Contract
 
-## 📜 Contract
-
 [Open in the contract builder](https://game.singh.gg/docs/project/contract/#c=pVltbxs3Ev4rgwUOZwNrO8nhvvibY7fnpAlqQAl6h0M_zJKzu4y45ILDlaoU_e_FkNy1JDtNlXxKLPFl-Mwzz7zo92pDgY131fXLuoomWqquq6quBhoaClxd_796i5ocvMedb9uqrm77YDj6sacAtxi0_4zVr3W1MZp83hv8Vjb-XplIQ3VddTxUdeVwKGf7raNQXV-8rKvRGxe5un5RV9uegizgoK44YiS--iD2rFQgciv55PIT17D3_W2PAVWksCJLKj675o3jGCYVjXf87IIHi7tnv_gPDvTzhsL8ZVVX2jv6pSdXXVfyD6C1kFfD1oc1oNNAGwo7iAEdG7kVFDpoCGIwXUeBNBh30QkYdTViiAZtdV2t_EDgW4g9zSfKYWXp3nH5phqaKQLLJu3B-ViJ9wbiiMOYUVZeF7yZbCv_-6NeXGIcf5tLnoPzEJgPPUEi0tWAxgEn90GPfMW938qzwOwdAhgIQRseLe6M62DwGxrIxRowRlTrGnrCzW75q7FerUF5F4O3XCeYBLXOo708wDS5yPmY3CRL5k0He6CjON9PGnyAreyLPe3ENjBO-RBInQpxZ-IJEB9i-LMjaAI61cNIAVrCOAWCgUKX-BM9CLg1bE3sQflhMJHBO8AIlpAjvHwB2rQtBXIRNO74EJrX6XBK6MPEpDOhBs9xOS4_PuFk5cgt0fryZJ71J_KMXDTRlLiksATl8vlPznR9_NLnH2gYLT6z7QdHw-4JWfMlwD0G4j3q9YQ29rWE4mAcFtYZ12W-8RhMpIvWmnEUziY38NQoi8zEkG1JSw_MgrNtb1QPfkMhGJ1DPdMxkfwikxx6Exv_W9EAH0VqR89sGkugKaKxfJ4tSc-a7Z-ttujoIgbcs7ifQgTrO6OysQtRXgHlIxbrnwmiZbUXYiITpLWgPXGKsB43BK-SNAkee1Ck27ThaJyK0FCPG-PDqTyKu_Gbg0kE6bYntc7S2Vq_hTEb5zO9W-PQFt7XRcDbySWBSujl1_bIgPB2dedV5kMRn91ImlrOXtDQ7GDwgSD26BJgrbEE1mxSOAkpO-sbtHypL-MR2l-2dU_xZ9NYxGrGOXnA-X3zTgW5yMwj0HdGdM94QWfVG7IaXif1lWc_YAi7R1e8-FrmSPoaSlinYw6z7tPAP3TjvbdauPUOznwQc9p4DgGNPD5lzWxgi0pWWWqjwBMk-h7DF9rgXUQrEcbQ-gAvQOOAHaU3jRP3skrOy_ZCI_EoJPZTBDUHfJLgLVrLl_BBImQMxCzf5PQUcvynbFfia2tcx3MVIEQaBUBhSRQZyJ_KxVkDKNSw7YU52dTgB4ke4zRoQgvtZG0x_ZBCM07ZEEddKibmd-89tuS8fGlT_GoGFIdntmULi3Fpz9p5tU6QSHaQyDfDaJNokv5uvr3LqGUNlOtuvbfabx3cpxLgJn3zrZzLu58t9Q7WpbsOFx8ljdnXb0H1aBwXw-Bl5kX561VRWhUl9AeyRI_CXpQnX_xPht4H8zm7SNQ7K8tCqp_2eaMKKBfiWT3f9q9SJnEMZk1wVlJQk7YBb33QwsGRYMOXR1lpK6lIclJPKGJHuKHzbH1vOsk-e7RZKHDAun3XcWZo2TOlFyDIP5ZyHOwTzYeExH6Rl7SPH6NuZkGHUTbPqnfBIynTGlVgXSoelZPYd3Fx5ScLH8cuoCZY9X6EsyUFNxS3UtRucUMMRqp2z5QLpsdwOH8k6lfL6nKR3HNIUN98IhX5Ssy5C358QsY7EtNJJ5kxxKCDH0GWc9aWPS1T3kqfxBA98EipvxCFmsozB3LT0eO8dH6_wf1DPRPtLrm1LiG5RGggnSv65NF7Qiuu-tEiryFQa6xlOLuXm6VKOT_UrB_2bS9WJqTzO-ZyXfnJRQowjVpQyyIlX8wPYPGTQifC1BCMU1A9MuksnzuK302L95ON5uJBToWbQA7htWf-O55e8tsdDd7JrmMVajzz1dPaRT6GVuKrVFORLHUBx550kRXlh8azeDNb9jLrR0NSP_z7xT_g_gGEk4HLgqJNLbLgOde9JS3MbUOJ5icFSjIoAftVHUsnTrKwGDYfmn03G7PUkUXmpODMZp_qMPrWWUNJAQcOSZn76tmOIXX6hbW8NVH1S-BoIz1vXPr4szfaUg2_oF3PQVTD_RRiDXeEuggt04gBIxVyn52nKwI5TeHsHAaKvdcMA0a1lCiJUrt8D2iDXcDhMLCKtckDWBYOKCdQ9sD8holTe6xNKfdaix2nRl1Sgm_L3r0W4RSvKG9P8Io1zdWtt9bIYOppfXg0h5Hm_ubm9eukG2kLrIlGhnmDhEXjJ6fLsEDvVbVHWTlQZ1JEpJpL_CICCRsK0Si08L-LROroLUkDfVR5JVMerUhJLKN83NYNhlPxbjonncJfnn8Kzp8mcyL75_zyIK9Q9i-nY0f1uEC0xKvUqkL51BgLe7ivD5BeyoZaYLjgEcMaxnJr8YzCgQLOIyPucU0iMPulQU4GqQ1KMlQ-vYSzVbqaAW0g1DuZi_EyVDN8flgkm5iNPKpqH2dri2nipwOLJM2LA43rTvUPj-FE_yjvWtNdSdRF_los3FiblBglda5Ticf1HOJ1AqwGlsJGEm0BHVMWa633ga9SS1NUJyfN4lHuieb885mCl3sU9d7KQvEySnXHx2m9RKCoSz6oBES6X5DNt4_pT47G2rRWB9wmuMfTtQbdKTEgWnMzF6Nfw_cZ7c-FLAEP3sfe7p4DDVXIVC1DlC_nAzn5jlDSQQq_L8A5X2pcOitty8ftiY0PUoZLkg84lEmfnGrUqYj2k_5GVbn_ePelkdv9AzQY6oPO7rHSHyhKA5yK8FT11anOWnZRVPXcwKaGJdjd0mnIKdCii8i7PIqG1rt41CanWVlWEyUiXE7LGC6G-JB1psHA3xX57lQMn0a-cHUliezBe_sE13fep9GE6FgXZBkMExsFucnXU5BvpVJEmYh717G0fasf_5vmIEuH6DqeR-6cZbxMVtKI4CrNBOo0T8x8_fgGOP38IgEEN5ZFdyXbgpVGNNdQCcPysWmXYebl0W8gYjS1bepRkmvFsoOK8cnrfEgW5KO_w0HkppMn1dPwnAKnH2xy_NYHJRrvZcQivuVrGSFmlZRDoYRPVlsns36Z20pn77ojTXgvE_tSaM7756IDWtpCj0HLw_W8HwLJbwd_D59f__gT) · Fingerprint `a6596e`
 
 **Team**: Jaden Mayoff, Christopher Cardoza · **Total**: 135 / 130
@@ -64,34 +62,113 @@ _Breakout_ is an arcade game. The player moves a paddle along the bottom of the 
 
 ## 🤖 State Diagram
 
-This contract doesn't include **Entity state machine**, so only the game states need a diagram.
-
+Global State Diagram:
 ```mermaid
 stateDiagram-v2
-    [*] --> Title
-    Title --> PaddleSelect: Enter on Start
-    Title --> HighScores: Enter on High Scores
-    Title --> Instructions: Enter on Instructions
-    Instructions --> Title: Escape
-    HighScores --> Title: Escape
-    PaddleSelect --> Title: Escape
-    PaddleSelect --> Serve: Enter
-    Serve --> Play: Enter
-    Play --> Serve: ball falls, hearts left
-    Play --> GameOver: ball falls, no hearts left
-    Play --> Victory: every brick broken
-    Victory --> Serve: Enter for the next level
-    GameOver --> EnterHighScore: score is in the top 10
-    GameOver --> Title: Enter, score isn't in the top 10
-    EnterHighScore --> HighScores: Enter
+    [*] --> TitleScreen
+
+    TitleScreen --> Instructions: View Instructions
+    Instructions --> TitleScreen: Back
+
+    TitleScreen --> CharacterSelect: Start Game
+    CharacterSelect --> TitleScreen: Back
+    CharacterSelect --> MainArena: Select Knight
+
+    state MainArena {
+        [*] --> Exploration
+        Exploration --> WaveCombat: Start next wave
+        WaveCombat --> Exploration: Wave defeated
+        Exploration --> Shop: Open upgrade shop
+        Shop --> Exploration: Exit shop
+        Exploration --> BossEntrance: Required waves completed
+        BossEntrance --> Exploration: Return to arena
+    }
+
+    MainArena --> BossFight: Enter unlocked boss room
+    MainArena --> GameOver: Player dies
+
+    state BossFight {
+        [*] --> Phase1
+        Phase1 --> Phase2: Boss HP below 50%
+        Phase2 --> [*]: Boss defeated
+    }
+
+    BossFight --> GameOver: Player dies
+    BossFight --> Victory: Boss defeated
+
+    Victory --> TitleScreen: Return to menu
+    GameOver --> TitleScreen: Return to menu
+    GameOver --> CharacterSelect: Retry
 ```
+
+Player Entity State Machine:
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+
+    Idle --> Walk: Movement input
+    Walk --> Idle: Stop moving
+
+    Idle --> Attack1: Press J
+    Walk --> Attack1: Press J
+    Attack1 --> Attack2: Press J to chain
+    Attack1 --> Idle: Animation ends
+    Attack2 --> Idle: Animation ends
+
+    Idle --> HeavyAttack: Press K, cooldown ready
+    Walk --> HeavyAttack: Press K, cooldown ready
+    HeavyAttack --> Idle: Animation ends
+
+    Idle --> Block: Hold L or Shift
+    Walk --> Block: Hold L or Shift
+    Block --> Idle: Release block
+
+    Idle --> Hurt: Take damage
+    Walk --> Hurt: Take damage
+    Attack1 --> Hurt: Attack interrupted
+    Attack2 --> Hurt: Attack interrupted
+    HeavyAttack --> Hurt: Attack interrupted
+    Block --> Hurt: Hit from behind
+
+    Hurt --> Idle: Recovery complete
+    Hurt --> Dead: HP reaches 0
+    Dead --> [*]
+```
+
+Enemy Entity State Machine:
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+
+    Idle --> Walk: Player detected
+    Walk --> Idle: Player out of range
+
+    Walk --> Attack: Player within attack range
+    Idle --> Attack: Player within attack range
+    Attack --> Walk: Attack finishes
+
+    Idle --> Hurt: Takes damage
+    Walk --> Hurt: Takes damage
+    Attack --> Hurt: Attack interrupted
+    Hurt --> Idle: Recovery complete
+
+    Idle --> Dead: HP reaches 0
+    Walk --> Dead: HP reaches 0
+    Attack --> Dead: HP reaches 0
+    Hurt --> Dead: HP reaches 0
+
+    Dead --> [*]
+```
+
+
 
 ## 🗺️ Types Table
 
-| Thing with types | Base class | Subclasses                                                                                                      | What the base class shares                        |
-| ---------------- | ---------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Power-up         | `PowerUp`  | `MultiBallPowerUp`, `KeyPowerUp`, `ShootingPowerUp`, `SpeedUpPowerUp`, `SpeedDownPowerUp`, `ThroughBallPowerUp` | Position, sprite, falling, collision, `collect()` |
-| Brick            | —          | — (tier, colour, and being locked are just data)                                                                | —                                                 |
+| Thing with types | Base class | Subclasses | What the base class shares |
+| --- | --- | --- | --- |
+| Playable character | `Player` | `Knight`, `KnightTemplar` | Movement, health, stamina, blocking, sprite-flipping, attack logic, and damage handling. Subclasses override stats and heavy-attack hitboxes. |
+| Enemy | `Enemy` | At least 2 enemy subclasses (names TBD) | Health, lane-tracking, movement, hurt logic, damage handling, and shared enemy state behaviour. |
+| Boss | `Enemy` (if inherited) | `DemonBoss` | Common enemy behaviour, with additional phase transitions, telegraphed attacks, and boss-specific stats. |
 
 ## 🧵 Wireframes
 
