@@ -173,15 +173,15 @@ stateDiagram-v2
 ## 🧵 Wireframes
 
 > [!note]
-> These are screenshots because Breakout already exists. **Yours won't look like this**: your game doesn't exist yet, so a rough sketch on paper or in [Excalidraw](https://excalidraw.com/) is exactly what I expect. Boxes and labels are fine.
+> These are Generated mockups for our vision
 
-![Title screen](./docs/wireframes/title.png)
+![Golem Boss](./docs/wireframes/Golem_Fight.png)
 
-The title screen spells the name out in bricks, so the player sees the game's main object before they start. `w` and `s` move between the options, and `Enter` picks one.
+The user is in a boss battle with our Golem sprite.
 
-![Gameplay](./docs/wireframes/play.png)
+![Wave 2](./docs/wireframes/Wave2.png)
 
-The level and score sit in the top corners, with the hearts next to the score, so the middle of the screen stays clear for the ball and the falling power-ups.
+The User is facing a wave of enemy sprites.
 
 ## 🎨 Assets
 
