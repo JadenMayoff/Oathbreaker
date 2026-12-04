@@ -1,0 +1,142 @@
+import Vector from "@lib/Vector.js";
+import {
+	ARENA,
+	HURTBOX_HEIGHT,
+	HURTBOX_OFFSET_X,
+	HURTBOX_OFFSET_Y,
+	HURTBOX_WIDTH,
+} from "@src/config/combat.js";
+import { stepUntilBlocked } from "@src/directions.js";
+import { Direction } from "@src/enums.js";
+
+/**
+ * Shared position, hurtbox, movement, and mirrored drawing for fighters.
+ */
+export default class Actor {
+	/** @type {Vector} */
+	position;
+
+	/** @type {Vector} */
+	hurtboxOffset = new Vector(HURTBOX_OFFSET_X, HURTBOX_OFFSET_Y);
+
+	/** @type {Vector} */
+	hurtboxDimensions = new Vector(HURTBOX_WIDTH, HURTBOX_HEIGHT);
+
+	/** @type {Facing} */
+	facing = Direction.Right;
+
+	/**
+	 * @param {number} x Initial horizontal position of the frame.
+	 * @param {number} y Initial vertical position of the frame.
+	 */
+	constructor(x, y) {
+		this.position = new Vector(x, y);
+	}
+
+	/**
+	 * Returns the body box. Attacks and walls use this, not the empty frame.
+	 *
+	 * @param {Vector} [position=this.position] Position used to place the box.
+	 * @returns {CollisionRectangle} Body box at that position.
+	 */
+	getHurtbox(position = this.position) {
+		return {
+			x: position.x + this.hurtboxOffset.x,
+			y: position.y + this.hurtboxOffset.y,
+			width: this.hurtboxDimensions.x,
+			height: this.hurtboxDimensions.y,
+		};
+	}
+
+	/** @returns {number} Bottom of the body box, used to draw nearer actors in front. */
+	get sortY() {
+		const hurtbox = this.getHurtbox();
+
+		return hurtbox.y + hurtbox.height;
+	}
+
+	/**
+	 * Returns whether the body box fits in the arena at a position.
+	 *
+	 * @param {Vector} position Candidate frame position.
+	 * @returns {boolean} Whether the body stays inside the arena.
+	 */
+	canOccupy(position) {
+		const hurtbox = this.getHurtbox(position);
+
+		return (
+			hurtbox.x >= ARENA.x &&
+			hurtbox.y >= ARENA.y &&
+			hurtbox.x + hurtbox.width <= ARENA.x + ARENA.width &&
+			hurtbox.y + hurtbox.height <= ARENA.y + ARENA.height
+		);
+	}
+
+	/**
+	 * Moves up to a distance in one direction, one pixel at a time, stopping
+	 * flush against the arena wall.
+	 *
+	 * @param {DirectionName} direction Movement direction.
+	 * @param {number} distance Requested pixel distance.
+	 * @returns {number} Actual pixel distance moved.
+	 */
+	move(direction, distance) {
+		const { position, moved } = stepUntilBlocked(
+			this.position,
+			direction,
+			distance,
+			(next) => this.canOccupy(next),
+		);
+
+		this.position = position;
+
+		return moved;
+	}
+
+	/**
+	 * Changes the horizontal facing used to flip the sprite.
+	 *
+	 * @param {Facing} direction New facing direction.
+	 * @returns {boolean} Whether the facing direction changed.
+	 */
+	setFacing(direction) {
+		if (this.facing === direction) {
+			return false;
+		}
+
+		this.facing = direction;
+		return true;
+	}
+
+	/**
+	 * Draws this actor. Subclasses draw their current state.
+	 *
+	 * @param {CanvasRenderingContext2D} _context Rendering context.
+	 * @returns {void}
+	 */
+	render(_context) {}
+
+	/**
+	 * Draws one frame. Left facing flips the right-facing strip.
+	 *
+	 * @param {CanvasRenderingContext2D} context Rendering context.
+	 * @param {ActorFrame} frame Frame to draw.
+	 * @returns {void}
+	 */
+	renderFrame(context, frame) {
+		const x = Math.round(this.position.x);
+		const y = Math.round(this.position.y);
+
+		context.save();
+
+		if (frame.isMirrored) {
+			context.translate(x + frame.sprite.width, y);
+			context.scale(-1, 1);
+			frame.sprite.render(context, 0, 0);
+		} else {
+			frame.sprite.render(context, x, y);
+		}
+
+		context.restore();
+	}
+}

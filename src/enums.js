@@ -3,12 +3,61 @@
 export const StateName = {
 	TitleScreen: "title-screen",
 	Instructions: "instructions",
+	CharacterSelect: "character-select",
 	Play: "play",
 	GameOver: "game-over",
 };
 
 export const FontName = {};
 
-export const ImageName = {};
+/** @type {Directions} */
+export const Direction = {
+	Up: "up",
+	Down: "down",
+	Left: "left",
+	Right: "right",
+};
+
+export const CharacterName = {
+	Knight: "knight",
+	KnightTemplar: "knight-templar",
+};
+
+export const PlayerStateName = {
+	Idle: "idle",
+	Walk: "walk",
+	Hurt: "hurt",
+	Death: "death",
+};
+
+export const EnemyStateName = {
+	Idle: "idle",
+	Walk: "walk",
+	Hurt: "hurt",
+	Death: "death",
+};
+
+export const ImageName = {
+	KnightIdle: "knight-idle",
+	KnightWalk: "knight-walk",
+	KnightHurt: "knight-hurt",
+	KnightDeath: "knight-death",
+	KnightTemplarIdle: "knight-templar-idle",
+	KnightTemplarWalk: "knight-templar-walk",
+	KnightTemplarHurt: "knight-templar-hurt",
+	KnightTemplarDeath: "knight-templar-death",
+	GreatswordSkeletonIdle: "greatsword-skeleton-idle",
+	GreatswordSkeletonWalk: "greatsword-skeleton-walk",
+	GreatswordSkeletonHurt: "greatsword-skeleton-hurt",
+	GreatswordSkeletonDeath: "greatsword-skeleton-death",
+	ArmoredOrcIdle: "armored-orc-idle",
+	ArmoredOrcWalk: "armored-orc-walk",
+	ArmoredOrcHurt: "armored-orc-hurt",
+	ArmoredOrcDeath: "armored-orc-death",
+	DemonBossIdle: "demon-boss-idle",
+	DemonBossWalk: "demon-boss-walk",
+	DemonBossHurt: "demon-boss-hurt",
+	DemonBossDeath: "demon-boss-death",
+};
 
 export const SoundName = {};
