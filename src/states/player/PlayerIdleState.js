@@ -7,45 +7,45 @@ import PlayerState from "./PlayerState.js";
 
 /** Plays the idle strip until the player holds a direction. */
 export default class PlayerIdleState extends PlayerState {
-	/** @type {Sprite[]} */
-	idleFrames;
+  /** @type {Sprite[]} */
+  idleFrames;
 
-	/**
-	 * @param {GameServices} game Browser and game services.
-	 * @param {Player} player Player that owns this state.
-	 */
-	constructor(game, player) {
-		super(game, player);
-		this.idleFrames = loadStrip(game.images.get(player.idleImage));
-	}
+  /**
+   * @param {GameServices} game Browser and game services.
+   * @param {Player} player Player that owns this state.
+   */
+  constructor(game, player) {
+    super(game, player);
+    this.idleFrames = loadStrip(game.images.get(player.idleImage));
+  }
 
-	/**
-	 * Starts the idle loop.
-	 *
-	 * @param {unknown} props Transition data.
-	 * @returns {void}
-	 */
-	enter(props) {
-		super.enter(props);
-		this.animation = new Animation(this.idleFrames, WALK_FRAME_INTERVAL);
-	}
+  /**
+   * Starts the idle loop.
+   *
+   * @param {unknown} props Transition data.
+   * @returns {void}
+   */
+  enter(props) {
+    super.enter(props);
+    this.animation = new Animation(this.idleFrames, WALK_FRAME_INTERVAL);
+  }
 
-	/**
-	 * Starts walking when a direction is held.
-	 *
-	 * @param {number} dt Elapsed seconds.
-	 * @returns {void}
-	 */
-	update(dt) {
-		super.update(dt);
+  /**
+   * Starts walking when a direction is held.
+   *
+   * @param {number} dt Elapsed seconds.
+   * @returns {void}
+   */
+  update(dt) {
+    super.update(dt);
 
-		const direction = this.player.getHeldDirection();
+    const movement = this.player.getMovementInput();
 
-		if (!direction) {
-			return;
-		}
+    if (!this.player.isMoving(movement)) {
+      return;
+    }
 
-		this.player.faceForMovement(direction);
-		this.player.stateMachine.change(PlayerStateName.Walk, {});
-	}
+    this.player.faceForMovement(movement);
+    this.player.stateMachine.change(PlayerStateName.Walk, {});
+  }
 }
