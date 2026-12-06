@@ -39,14 +39,16 @@ export default class PlayerWalkState extends PlayerState {
 	update(dt) {
 		super.update(dt);
 
-		const direction = this.player.getHeldDirection();
+		const movement = this.player.getMovementInput();
 
-		if (!direction) {
+		if (!this.player.isMoving(movement)) {
 			this.player.stateMachine.change(PlayerStateName.Idle, {});
 			return;
 		}
 
-		this.player.faceForMovement(direction);
-		this.player.move(direction, this.player.speed * dt);
+		const distance = this.player.speed * dt;
+
+		this.player.faceForMovement(movement);
+		this.player.moveBy(movement.x * distance, movement.y * distance);
 	}
 }

@@ -94,6 +94,22 @@ export default class Actor {
 	}
 
 	/**
+	 * Moves along both axes, X then y, each axis stops at the arena wall so a diagonal into a wall slides along it
+	 *
+	 * @param {number} dx
+	 * @param {number} dy
+	 */
+	moveBy(dx, dy) {
+		if (dx !== 0) {
+			this.move(dx < 0 ? Direction.Left : Direction.Right, Math.abs(dx));
+		}
+
+		if (dy !== 0) {
+			this.move(dy < 0 ? Direction.Up : Direction.Down, Math.abs(dy));
+		}
+	}
+
+	/**
 	 * Changes the horizontal facing used to flip the sprite.
 	 *
 	 * @param {Facing} direction New facing direction.

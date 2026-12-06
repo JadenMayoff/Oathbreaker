@@ -145,43 +145,62 @@ export default class Player extends Actor {
 	}
 
 	/**
-	 * Returns the held cardinal direction. Horizontal input wins, so A and D
-	 * set facing even when W or S is held too.
+	 * Reads WASD into a movement vector. Opposite keys cancel out, and a
+	 * diagonal is scaled so it is not faster than a straight move.
 	 *
-	 * @returns {DirectionName | undefined} Held direction, if any.
+	 * @returns {MovementInput} This frame's movement input.
 	 */
-	getHeldDirection() {
+	getMovementInput() {
 		const { input } = this.services;
+		let x = 0;
+		let y = 0;
 
 		if (input.isKeyHeld(Input.KEYS.A)) {
-			return Direction.Left;
+			x -= 1;
 		}
 
 		if (input.isKeyHeld(Input.KEYS.D)) {
-			return Direction.Right;
+			x += 1;
 		}
 
 		if (input.isKeyHeld(Input.KEYS.W)) {
-			return Direction.Up;
+			y -= 1;
 		}
 
 		if (input.isKeyHeld(Input.KEYS.S)) {
-			return Direction.Down;
+			y += 1;
 		}
 
-		return undefined;
+		if (x !== 0 && y !== 0) {
+			x *= Math.SQRT1_2;
+			y *= Math.SQRT1_2;
+		}
+
+		return { x, y };
 	}
 
 	/**
-	 * Faces left or right for a horizontal move, and leaves facing alone for
-	 * a vertical one.
+	 * Returns whether any movement is held.
 	 *
-	 * @param {DirectionName} direction Direction about to be moved.
+	 * @param {MovementInput} movement Movement input to check.
+	 * @returns {boolean} Whether the player is trying to move.
+	 */
+	isMoving(movement) {
+		return movement.x !== 0 || movement.y !== 0;
+	}
+
+	/**
+	 * Faces left or right when moving horizontally. Pure vertical movement
+	 * keeps the current facing, since the sheets only face sideways.
+	 *
+	 * @param {MovementInput} movement Movement about to be applied.
 	 * @returns {void}
 	 */
-	faceForMovement(direction) {
-		if (direction === Direction.Left || direction === Direction.Right) {
-			this.setFacing(direction);
+	faceForMovement(movement) {
+		if (movement.x < 0) {
+			this.setFacing(Direction.Left);
+		} else if (movement.x > 0) {
+			this.setFacing(Direction.Right);
 		}
 	}
 

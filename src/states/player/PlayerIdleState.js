@@ -39,13 +39,13 @@ export default class PlayerIdleState extends PlayerState {
 	update(dt) {
 		super.update(dt);
 
-		const direction = this.player.getHeldDirection();
+		const movement = this.player.getMovementInput();
 
-		if (!direction) {
+		if (!this.player.isMoving(movement)) {
 			return;
 		}
 
-		this.player.faceForMovement(direction);
+		this.player.faceForMovement(movement);
 		this.player.stateMachine.change(PlayerStateName.Walk, {});
 	}
 }

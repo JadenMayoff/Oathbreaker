@@ -34,6 +34,11 @@ declare global {
 	/** Horizontal facing. These sheets have no up or down row, so vertical movement keeps this. */
 	type Facing = Directions["Left"] | Directions["Right"];
 
+	type MovementInput = {
+		readonly x: number;
+		readonly y: number;
+	};
+
 	/** One drawn frame. Mirroring follows the actor's current facing. */
 	type ActorFrame = {
 		readonly sprite: Sprite;
