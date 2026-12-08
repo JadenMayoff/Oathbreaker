@@ -7,6 +7,20 @@ import {
 	KNIGHT_MAX_HEALTH,
 	KNIGHT_SPEED,
 } from "@src/config/combat.js";
+import {
+	ATTACK_COST,
+	ATTACK_GAIN,
+	FLASK_COST,
+	FLASK_GAIN,
+	FLASK_HEAL,
+	HEAL_FLASH_DURATION,
+	HEAVY_COOLDOWN_COST,
+	HEAVY_COOLDOWN_MIN,
+	HEAVY_COOLDOWN_REDUCTION,
+	MAX_HP_COST,
+	MAX_HP_GAIN,
+	STARTING_FLASKS,
+} from "@src/config/upgrades.js";
 import { Direction, ImageName, PlayerStateName } from "@src/enums.js";
 import PlayerAttackState from "@src/states/player/PlayerAttackState.js";
 import PlayerDeathState from "@src/states/player/PlayerDeathState.js";
@@ -33,6 +47,24 @@ export default class Player extends Actor {
 
 	/** @type {number} */
 	maxHealth = KNIGHT_MAX_HEALTH;
+
+	/** @type {number} Souls collected from defeated enemies. */
+	souls = 0;
+
+	/** @type {number} Healing drinks left. H spends one. */
+	flasks = STARTING_FLASKS;
+
+	/** @type {number} Health restored by one flask. */
+	flaskHeal = FLASK_HEAL;
+
+	/** @type {number} Seconds of green outline left after a drink. 0 means none. */
+	healFlash = 0;
+
+	/** @type {number} Extra damage added to every swing. */
+	attackDamageBonus = 0;
+
+	/** @type {number} Seconds removed from this class's heavy cooldown. */
+	heavyCooldownReduction = 0;
 
 	/** @type {number} */
 	damageCooldown = 0;
@@ -105,7 +137,7 @@ export default class Player extends Actor {
 	}
 
 	/**
-	 * Updates the active state and the invulnerability timer.
+	 * Updates the active state, the invulnerability timer, and a flask drink.
 	 *
 	 * @param {number} dt Elapsed seconds.
 	 * @returns {void}
@@ -113,6 +145,8 @@ export default class Player extends Actor {
 	update(dt) {
 		this.damageCooldown = Math.max(0, this.damageCooldown - dt);
 		this.heavyCooldown = Math.max(0, this.heavyCooldown - dt);
+		this.healFlash = Math.max(0, this.healFlash - dt);
+		this.tryDrinkFlask();
 		this.stateMachine.update(dt);
 	}
 
@@ -145,6 +179,125 @@ export default class Player extends Actor {
 		this.stateMachine.change(PlayerStateName.Hurt, { sourcePosition });
 	}
 
+	/**
+	 * Adds souls from a collected drop.
+	 *
+	 * @param {number} amount Souls to add.
+	 * @returns {void}
+	 */
+	addSouls(amount) {
+		this.souls += amount;
+	}
+
+	/**
+	 * Spends one flask to restore health. A press at full health, with no
+	 * flasks, or after death is ignored and the flask is kept.
+	 *
+	 * @returns {void}
+	 */
+	tryDrinkFlask() {
+		if (!this.services.input.isKeyPressed(Input.KEYS.H)) {
+			return;
+		}
+
+		if (this.isDead || this.flasks <= 0 || this.health >= this.maxHealth) {
+			return;
+		}
+
+		this.flasks -= 1;
+		this.health = Math.min(this.maxHealth, this.health + this.flaskHeal);
+		this.healFlash = HEAL_FLASH_DURATION;
+	}
+
+	/**
+	 * Returns a swing's damage plus the bonus from upgrades.
+	 *
+	 * @param {AttackDefinition} attack Swing being resolved.
+	 * @returns {number} Damage dealt to an enemy.
+	 */
+	getAttackDamage(attack) {
+		return attack.damage + this.attackDamageBonus;
+	}
+
+	/**
+	 * Removes souls when the wallet can cover a price.
+	 *
+	 * @param {number} cost Souls to spend.
+	 * @returns {boolean} Whether the purchase was paid.
+	 */
+	trySpendSouls(cost) {
+		if (this.souls < cost) {
+			return false;
+		}
+
+		this.souls -= cost;
+		return true;
+	}
+
+	/**
+	 * Raises max health and current health by one.
+	 *
+	 * @returns {boolean} Whether the purchase was paid.
+	 */
+	upgradeMaxHealth() {
+		if (!this.trySpendSouls(MAX_HP_COST)) {
+			return false;
+		}
+
+		this.maxHealth += MAX_HP_GAIN;
+		this.health += MAX_HP_GAIN;
+		return true;
+	}
+
+	/**
+	 * Adds one point of damage to every swing.
+	 *
+	 * @returns {boolean} Whether the purchase was paid.
+	 */
+	upgradeAttack() {
+		if (!this.trySpendSouls(ATTACK_COST)) {
+			return false;
+		}
+
+		this.attackDamageBonus += ATTACK_GAIN;
+		return true;
+	}
+
+	/**
+	 * Shortens the heavy attack, and trims any cooldown already running.
+	 *
+	 * @returns {boolean} Whether the purchase was paid.
+	 */
+	upgradeHeavyCooldown() {
+		if (
+			!this.canReduceHeavyCooldown ||
+			!this.trySpendSouls(HEAVY_COOLDOWN_COST)
+		) {
+			return false;
+		}
+
+		this.heavyCooldownReduction += HEAVY_COOLDOWN_REDUCTION;
+		this.heavyCooldown = Math.min(
+			this.heavyCooldown,
+			this.effectiveHeavyCooldown,
+		);
+		return true;
+	}
+
+	/**
+	 * Adds one flask.
+	 *
+	 * @returns {boolean} Whether the purchase was paid.
+	 */
+	upgradeFlask() {
+		if (!this.trySpendSouls(FLASK_COST)) {
+			return false;
+		}
+
+		this.flasks += FLASK_GAIN;
+		return true;
+	}
+
 	/** @returns {boolean} Whether health has reached zero. */
 	get isDead() {
 		return this.health === 0;
@@ -160,17 +313,45 @@ export default class Player extends Actor {
 		return this.heavyCooldown === 0;
 	}
 
+	/** @returns {boolean} Whether another purchase would still shorten the heavy attack. */
+	get canReduceHeavyCooldown() {
+		return (
+			this.attacks.heavyCooldown - this.heavyCooldownReduction >
+			HEAVY_COOLDOWN_MIN
+		);
+	}
+
+	/** @returns {boolean} Whether the knight is idle or walking, so the shrine can open. */
+	get canOpenShop() {
+		return (
+			!this.isDead &&
+			(this.state instanceof PlayerIdleState ||
+				this.state instanceof PlayerWalkState)
+		);
+	}
+
+	/** @returns {number} Seconds K must wait, after any reduction, and never below the floor. */
+	get effectiveHeavyCooldown() {
+		return Math.max(
+			HEAVY_COOLDOWN_MIN,
+			this.attacks.heavyCooldown - this.heavyCooldownReduction,
+		);
+	}
+
 	/** @returns {number} Heavy cooldown progress from 0 (just used) to 1 (ready), for the HUD. */
 	get heavyCooldownProgress() {
-		return 1 - this.heavyCooldown / this.attacks.heavyCooldown;
+		const remaining = this.heavyCooldown / this.effectiveHeavyCooldown;
+
+		return Math.min(1, Math.max(0, 1 - remaining));
 	}
 
 	/**
-	 * Starts this class's heavy cooldown.
+	 * Starts this class's heavy cooldown, using the reduced duration.
+	 *
 	 * @returns {void}
 	 */
 	startHeavyCooldown() {
-		this.heavyCooldown = this.attacks.heavyCooldown;
+		this.heavyCooldown = this.effectiveHeavyCooldown;
 	}
 
 	/**
@@ -255,8 +436,46 @@ export default class Player extends Actor {
 	 * @returns {void}
 	 */
 	render(context) {
-		if (this.isVisible) {
-			this.stateMachine.render(context);
+		if (!this.isVisible) {
+			return;
 		}
+
+		this.renderHealOutline(context);
+		this.stateMachine.render(context);
+	}
+
+	/**
+	 * Draws a fading green ring on the current silhouette. The normal frame
+	 * is drawn afterward, so only the edge stays green.
+	 *
+	 * @param {CanvasRenderingContext2D} context Rendering context.
+	 * @returns {void}
+	 */
+	renderHealOutline(context) {
+		if (this.healFlash <= 0) {
+			return;
+		}
+
+		const sprite = this.state.animation?.getCurrentFrame();
+
+		if (!sprite) {
+			return;
+		}
+
+		const alpha = Math.round((this.healFlash / HEAL_FLASH_DURATION) * 255);
+		const green = `#5eff8c${alpha.toString(16).padStart(2, "0")}`;
+
+		context.save();
+		context.filter = [
+			`drop-shadow(1px 0 0 ${green})`,
+			`drop-shadow(-1px 0 0 ${green})`,
+			`drop-shadow(0 1px 0 ${green})`,
+			`drop-shadow(0 -1px 0 ${green})`,
+		].join(" ");
+		this.renderFrame(context, {
+			sprite,
+			isMirrored: this.facing === Direction.Left,
+		});
+		context.restore();
 	}
 }

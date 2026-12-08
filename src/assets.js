@@ -224,6 +224,14 @@ export const imageDefinitions = [
 		900,
 		100,
 	),
+	image(
+		ImageName.Soul,
+		encodeURI(`${PACK_01}/Priest/Magic(projectile)/Priest_Heal_effect.png`),
+		400,
+		100,
+	),
+	image(ImageName.Shop, "./assets/shop.png", 1024, 819),
+	image(ImageName.Arena, "./assets/arena.png", 1024, 576),
 ];
 
 /**
