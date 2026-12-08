@@ -41,6 +41,18 @@ export const KNOCKBACK_DURATION = 0.28;
 /** How close on X an enemy must be before it stops and idles. */
 export const LANE_ALIGN_DISTANCE = 8;
 
+/** How close to its attack slot an enemy must get before it stops walking. */
+export const ENEMY_ARRIVE_DISTANCE = 2;
+
+export const ENEMY_STANDOFF_MARGIN = 8;
+
+/** Seconds of the first attack cooldown, randomized so enemies do not swing in sync. */
+export const ENEMY_FIRST_ATTACK_DELAY_MIN = 0.4;
+export const ENEMY_FIRST_ATTACK_DELAY_MAX = 1.4;
+
+/** Seconds between the round ending and the game over screen. */
+export const ROUND_END_DELAY = 1.5;
+
 export const WALK_FRAME_INTERVAL = 0.12;
 export const HURT_FRAME_INTERVAL = 0.08;
 export const DEATH_FRAME_INTERVAL = 0.12;

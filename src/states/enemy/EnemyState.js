@@ -47,6 +47,37 @@ export default class EnemyState extends State {
 	}
 
 	/**
+	 * Returns the live hitbox that can hurt the player. Most states have
+	 * none, so enemies only hurt the player during an attack.
+	 *
+	 * @returns {CollisionRectangle | undefined} Active hitbox, if any.
+	 */
+	getHitbox() {
+		return undefined;
+	}
+
+	/** @returns {AttackDefinition | undefined} Attack being swung, if any. */
+	get currentAttack() {
+		return undefined;
+	}
+
+	/**
+	 * Returns whether the live window can still hit the player.
+	 *
+	 * @returns {boolean} Whether the player has not been hit by this window.
+	 */
+	canHit() {
+		return true;
+	}
+
+	/**
+	 * Records that the live window hit the player.
+	 *
+	 * @returns {void}
+	 */
+	confirmHit() {}
+
+	/**
 	 * Draws the current frame, flipped when the enemy faces left.
 	 *
 	 * @param {CanvasRenderingContext2D} context Rendering context.

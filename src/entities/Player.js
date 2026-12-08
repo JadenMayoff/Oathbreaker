@@ -1,5 +1,6 @@
 import Input from "@lib/Input.js";
 import StateMachine from "@lib/StateMachine.js";
+import { KNIGHT_ATTACKS } from "@src/config/attacks.js";
 import {
 	BLINK_INTERVAL,
 	DAMAGE_COOLDOWN,
@@ -7,15 +8,14 @@ import {
 	KNIGHT_SPEED,
 } from "@src/config/combat.js";
 import { Direction, ImageName, PlayerStateName } from "@src/enums.js";
+import PlayerAttackState from "@src/states/player/PlayerAttackState.js";
 import PlayerDeathState from "@src/states/player/PlayerDeathState.js";
+import PlayerHeavyAttackState from "@src/states/player/PlayerHeavyAttackState.js";
 import PlayerHurtState from "@src/states/player/PlayerHurtState.js";
 import PlayerIdleState from "@src/states/player/PlayerIdleState.js";
+import PlayerState from "@src/states/player/PlayerState.js";
 import PlayerWalkState from "@src/states/player/PlayerWalkState.js";
 import Actor from "./Actor.js";
-import { KNIGHT_ATTACKS } from "@src/config/attacks.js";
-import PlayerState from "@src/states/player/PlayerState.js";
-import PlayerAttackState from "@src/states/player/PlayerAttackState.js";
-import PlayerHeavyAttackState from "@src/states/player/PlayerHeavyAttackState.js";
 
 /**
  * Shared movement, health, and sprite flipping for both playable knights.
@@ -171,27 +171,6 @@ export default class Player extends Actor {
 	 */
 	startHeavyCooldown() {
 		this.heavyCooldown = this.attacks.heavyCooldown;
-	}
-
-	/**
-	 * Returns the lane band an attack covers: `reach` pixels in front of the
-	 * body's center, and `laneTolerance` pixels above and below the feet.
-	 * Subclasses override this to reshape their own swings.
-	 *
-	 * @param {AttackDefinition} attack Attack being swung.
-	 * @returns {CollisionRectangle} Area that hits targets whose feet are inside it.
-	 */
-	getAttackHitbox(attack) {
-		const hurtbox = this.getHurtbox();
-		const centerX = hurtbox.x + hurtbox.width / 2;
-		const x = this.facing === Direction.Right ? centerX : centerX - attack.reach;
-
-		return {
-			x,
-			y: this.sortY - attack.laneTolerance,
-			width: attack.reach,
-			height: attack.laneTolerance * 2,
-		};
 	}
 
 	/**

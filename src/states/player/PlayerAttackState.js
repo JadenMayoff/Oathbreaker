@@ -189,7 +189,10 @@ export default class PlayerAttackState extends PlayerState {
 		const speed = lunge.distance / (frameCount * attack.frameInterval);
 		const step = speed * dt;
 
-		this.player.moveBy(this.player.facing === Direction.Right ? step : -step, 0);
+		this.player.moveBy(
+			this.player.facing === Direction.Right ? step : -step,
+			0,
+		);
 	}
 
 	/**

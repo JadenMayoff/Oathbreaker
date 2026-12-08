@@ -84,3 +84,57 @@ export const KNIGHT_TEMPLAR_ATTACKS = {
 
 /** Extra pixels the templar's overhead cleave reaches behind its body. */
 export const TEMPLAR_CLEAVE_BACK_REACH = 16;
+
+/**
+ * Greatsword skeleton: long sweeping slash after a five-frame windup.
+ *
+ * @type {EnemyAttackProfile}
+ */
+export const GREATSWORD_SKELETON_ATTACK = {
+	attack: {
+		image: ImageName.GreatswordSkeletonAttack,
+		frameInterval: 0.09,
+		activeWindows: [[5, 6]],
+		reach: 34,
+		laneTolerance: 10,
+		damage: 1,
+		knockback: 24,
+	},
+	cooldown: 1.6,
+};
+
+/**
+ * Armored orc: slow overhead axe chop with a big raise before it lands.
+ *
+ * @type {EnemyAttackProfile}
+ */
+export const ARMORED_ORC_ATTACK = {
+	attack: {
+		image: ImageName.ArmoredOrcAttack,
+		frameInterval: 0.11,
+		activeWindows: [[4, 5]],
+		reach: 26,
+		laneTolerance: 10,
+		damage: 1,
+		knockback: 30,
+	},
+	cooldown: 2.2,
+};
+
+/**
+ * Flame golem: long windup into a heavy slam. Phases come with the boss feature.
+ *
+ * @type {EnemyAttackProfile}
+ */
+export const DEMON_BOSS_ATTACK = {
+	attack: {
+		image: ImageName.DemonBossAttack,
+		frameInterval: 0.1,
+		activeWindows: [[6, 7]],
+		reach: 30,
+		laneTolerance: 12,
+		damage: 2,
+		knockback: 36,
+	},
+	cooldown: 2.5,
+};

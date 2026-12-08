@@ -1,3 +1,4 @@
+import { ARMORED_ORC_ATTACK } from "@src/config/attacks.js";
 import {
 	ARMORED_ORC_MAX_HEALTH,
 	ARMORED_ORC_SPEED,
@@ -22,6 +23,7 @@ export default class ArmoredOrc extends Enemy {
 		this.walkImage = ImageName.ArmoredOrcWalk;
 		this.hurtImage = ImageName.ArmoredOrcHurt;
 		this.deathImage = ImageName.ArmoredOrcDeath;
+		this.attackProfile = ARMORED_ORC_ATTACK;
 		this.createStateMachine();
 	}
 }

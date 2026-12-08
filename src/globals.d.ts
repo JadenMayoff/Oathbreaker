@@ -96,6 +96,17 @@ declare global {
 		readonly comboStep?: number;
 	};
 
+	/** The one attack an enemy uses and how long it waits between uses. */
+	type EnemyAttackProfile = {
+		readonly attack: AttackDefinition;
+		/** Seconds from the start of one attack until the next can start. */
+		readonly cooldown: number;
+	};
+
+	/** Data passed into the game over screen: how the round ended. */
+	type GameOverProps = {
+		readonly isVictory: boolean;
+	};
 
 	// Uncomment if you load lib/Matter.js in index.html.
 	// // biome-ignore lint/suspicious/noExplicitAny: this copy of Matter ships without types.

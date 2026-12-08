@@ -5,7 +5,7 @@ import { EnemyStateName } from "@src/enums.js";
 import { loadStrip } from "@src/sprites.js";
 import EnemyState from "./EnemyState.js";
 
-/** Plays the idle strip until the player is no longer lined up on X. */
+/** Waits beside the player, facing them, until the attack is ready. */
 export default class EnemyIdleState extends EnemyState {
 	/** @type {Sprite[]} */
 	idleFrames;
@@ -31,7 +31,8 @@ export default class EnemyIdleState extends EnemyState {
 	}
 
 	/**
-	 * Walks along the lane once the player leaves this X position.
+	 * Attacks when lined up and off cooldown, or walks back to the slot if
+	 * the player moved away.
 	 *
 	 * @param {number} dt Elapsed seconds.
 	 * @returns {void}
@@ -39,13 +40,19 @@ export default class EnemyIdleState extends EnemyState {
 	update(dt) {
 		super.update(dt);
 
-		const direction = this.enemy.getLaneDirection();
-
-		if (!direction) {
+		if (this.enemy.player.isDead) {
 			return;
 		}
 
-		this.enemy.setFacing(direction);
-		this.enemy.stateMachine.change(EnemyStateName.Walk, {});
+		if (!this.enemy.isInAttackPosition()) {
+			this.enemy.stateMachine.change(EnemyStateName.Walk, {});
+			return;
+		}
+
+		this.enemy.facePlayer();
+
+		if (this.enemy.canAttack) {
+			this.enemy.stateMachine.change(EnemyStateName.Attack, {});
+		}
 	}
 }

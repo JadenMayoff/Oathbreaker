@@ -1,11 +1,11 @@
 import Animation from "@lib/Animation.js";
 import Sprite from "@lib/Sprite.js";
 import { WALK_FRAME_INTERVAL } from "@src/config/combat.js";
-import { EnemyStateName } from "@src/enums.js";
+import { Direction, EnemyStateName } from "@src/enums.js";
 import { loadStrip } from "@src/sprites.js";
 import EnemyState from "./EnemyState.js";
 
-/** Walks horizontally toward the player and plays the walk strip. */
+/** Walks in 2D toward the attack slot beside the player and plays the walk strip. */
 export default class EnemyWalkState extends EnemyState {
 	/** @type {Sprite[]} */
 	walkFrames;
@@ -31,7 +31,8 @@ export default class EnemyWalkState extends EnemyState {
 	}
 
 	/**
-	 * Moves along X toward the player, or idles when already lined up.
+	 * Steers straight toward the attack slot at full speed, facing the way
+	 * it walks, and idles once it arrives.
 	 *
 	 * @param {number} dt Elapsed seconds.
 	 * @returns {void}
@@ -39,14 +40,20 @@ export default class EnemyWalkState extends EnemyState {
 	update(dt) {
 		super.update(dt);
 
-		const direction = this.enemy.getLaneDirection();
-
-		if (!direction) {
+		if (this.enemy.hasArrivedAtSlot()) {
+			this.enemy.facePlayer();
 			this.enemy.stateMachine.change(EnemyStateName.Idle, {});
 			return;
 		}
 
-		this.enemy.setFacing(direction);
-		this.enemy.move(direction, this.enemy.speed * dt);
+		const { dx, dy } = this.enemy.getOffsetToSlot();
+		const distance = Math.hypot(dx, dy);
+		const step = Math.min(this.enemy.speed * dt, distance);
+
+		if (Math.abs(dx) > 1) {
+			this.enemy.setFacing(dx < 0 ? Direction.Left : Direction.Right);
+		}
+
+		this.enemy.moveBy((dx / distance) * step, (dy / distance) * step);
 	}
 }

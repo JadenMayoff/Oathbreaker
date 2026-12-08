@@ -35,6 +35,7 @@ export const PlayerStateName = {
 export const EnemyStateName = {
 	Idle: "idle",
 	Walk: "walk",
+	Attack: "attack",
 	Hurt: "hurt",
 	Death: "death",
 };
@@ -66,6 +67,9 @@ export const ImageName = {
 	KnightTemplarAttack1: "knight-templar-attack-1",
 	KnightTemplarAttack2: "knight-templar-attack-2",
 	KnightTemplarAttack3: "knight-templar-attack-3",
+	GreatswordSkeletonAttack: "greatsword-skeleton-attack",
+	ArmoredOrcAttack: "armored-orc-attack",
+	DemonBossAttack: "demon-boss-attack",
 };
 
 export const SoundName = {};

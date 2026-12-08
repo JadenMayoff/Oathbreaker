@@ -73,6 +73,28 @@ export default class Actor {
 	}
 
 	/**
+	 * Returns the lane band an attack covers: `reach` pixels in front of the
+	 * body's center, and `laneTolerance` pixels above and below the feet.
+	 * Subclasses override this to reshape their own swings.
+	 *
+	 * @param {AttackDefinition} attack Attack being swung.
+	 * @returns {CollisionRectangle} Area that hits targets whose feet are inside it.
+	 */
+	getAttackHitbox(attack) {
+		const hurtbox = this.getHurtbox();
+		const centerX = hurtbox.x + hurtbox.width / 2;
+		const x =
+			this.facing === Direction.Right ? centerX : centerX - attack.reach;
+
+		return {
+			x,
+			y: this.sortY - attack.laneTolerance,
+			width: attack.reach,
+			height: attack.laneTolerance * 2,
+		};
+	}
+
+	/**
 	 * Returns whether the body box fits in the arena at a position.
 	 *
 	 * @param {Vector} position Candidate frame position.

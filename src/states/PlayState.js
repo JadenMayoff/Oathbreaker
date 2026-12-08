@@ -13,6 +13,7 @@ import {
 	GREATSWORD_SKELETON_SPAWN_Y,
 	PLAYER_SPAWN_X,
 	PLAYER_SPAWN_Y,
+	ROUND_END_DELAY,
 } from "@src/config/combat.js";
 import {
 	CANVAS_HEIGHT,
@@ -25,7 +26,7 @@ import DemonBoss from "@src/entities/DemonBoss.js";
 import GreatswordSkeleton from "@src/entities/GreatswordSkeleton.js";
 import Knight from "@src/entities/Knight.js";
 import KnightTemplar from "@src/entities/KnightTemplar.js";
-import { CharacterName, Direction } from "@src/enums.js";
+import { CharacterName, Direction, StateName } from "@src/enums.js";
 
 /**
  * Builds the knight chosen on the select screen.
@@ -54,6 +55,9 @@ export default class PlayState extends State {
 	/** @type {Enemy[]} */
 	enemies = [];
 
+	/** @type {number} Seconds since the round was won or lost. */
+	roundEndTimer = 0;
+
 	/**
 	 * Spawns the chosen knight and the lane cast, and lists debug values.
 	 *
@@ -62,6 +66,8 @@ export default class PlayState extends State {
 	 */
 	enter(props) {
 		super.enter(props);
+
+		this.roundEndTimer = 0;
 
 		const player = createPlayer(this.game, props.character);
 
@@ -79,12 +85,7 @@ export default class PlayState extends State {
 				ARMORED_ORC_SPAWN_X,
 				ARMORED_ORC_SPAWN_Y,
 			),
-			new DemonBoss(
-				this.game,
-				player,
-				DEMON_BOSS_SPAWN_X,
-				DEMON_BOSS_SPAWN_Y,
-			),
+			new DemonBoss(this.game, player, DEMON_BOSS_SPAWN_X, DEMON_BOSS_SPAWN_Y),
 		];
 
 		this.game.debug.watch("Player", {
@@ -133,6 +134,8 @@ export default class PlayState extends State {
 		}
 
 		this.checkPlayerAttack(player);
+		this.checkEnemyAttacks(player);
+		this.updateRoundEnd(player, dt);
 	}
 
 	/**
@@ -163,6 +166,62 @@ export default class PlayState extends State {
 
 			enemy.takeDamage(attack.damage, player.position, attack.knockback);
 			state.confirmHit(enemy);
+		}
+	}
+
+	/**
+	 * Damages the knight when its feet are inside a live enemy lane band.
+	 * The knight's damage cooldown stops two enemies hitting at once.
+	 *
+	 * @param {Player} player Knight that can be hit.
+	 * @returns {void}
+	 */
+	checkEnemyAttacks(player) {
+		if (player.isDead) {
+			return;
+		}
+
+		for (const enemy of this.enemies) {
+			const state = enemy.state;
+			const hitbox = state.getHitbox();
+			const attack = state.currentAttack;
+
+			if (
+				enemy.isDead ||
+				!hitbox ||
+				!attack ||
+				!state.canHit() ||
+				!isAABBCollision(hitbox, player.getFeetBox())
+			) {
+				continue;
+			}
+
+			player.takeDamage(attack.damage, enemy.position);
+			state.confirmHit();
+		}
+	}
+
+	/**
+	 * Waits a moment after the knight dies or the last enemy falls, so the
+	 * death strip can play, then shows the result.
+	 *
+	 * @param {Player} player Knight whose life decides the result.
+	 * @param {number} dt Elapsed seconds.
+	 * @returns {void}
+	 */
+	updateRoundEnd(player, dt) {
+		const isVictory = this.enemies.every((enemy) => enemy.isDead);
+
+		if (!player.isDead && !isVictory) {
+			return;
+		}
+
+		this.roundEndTimer += dt;
+
+		if (this.roundEndTimer >= ROUND_END_DELAY) {
+			this.game.stateMachine.change(StateName.GameOver, {
+				isVictory: !player.isDead,
+			});
 		}
 	}
 
@@ -239,6 +298,20 @@ export default class PlayState extends State {
 		if (hitbox) {
 			context.fillStyle = "rgba(255, 140, 0, 0.45)";
 			context.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
+		}
+
+		for (const enemy of this.enemies) {
+			const enemyHitbox = enemy.state.getHitbox();
+
+			if (enemyHitbox) {
+				context.fillStyle = "rgba(255, 40, 40, 0.45)";
+				context.fillRect(
+					enemyHitbox.x,
+					enemyHitbox.y,
+					enemyHitbox.width,
+					enemyHitbox.height,
+				);
+			}
 		}
 
 		context.restore();

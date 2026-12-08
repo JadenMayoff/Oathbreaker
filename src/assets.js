@@ -202,6 +202,28 @@ export const imageDefinitions = [
 		600,
 		100,
 	),
+	image(
+		ImageName.GreatswordSkeletonAttack,
+		stripPath(
+			PACK_01,
+			"Greatsword Skeleton",
+			"Greatsword Skeleton_Attack01.png",
+		),
+		900,
+		100,
+	),
+	image(
+		ImageName.ArmoredOrcAttack,
+		stripPath(PACK_01, "Armored Orc", "Armored Orc_Attack01.png"),
+		700,
+		100,
+	),
+	image(
+		ImageName.DemonBossAttack,
+		stripPath(PACK_02, "Flame Golem", "Flame Golem_Attack01.png"),
+		900,
+		100,
+	),
 ];
 
 /**

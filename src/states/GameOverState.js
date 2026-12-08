@@ -4,9 +4,10 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
 import { StateName } from "@src/enums.js";
 
 /**
- * Shows the end of the game until the player returns to the title.
+ * Shows how the round ended. Enter returns to the title, and R retries
+ * from character select.
  *
- * @extends {State<unknown>}
+ * @extends {State<GameOverProps>}
  */
 export default class GameOverState extends State {
 	/**
@@ -14,8 +15,12 @@ export default class GameOverState extends State {
 	 * @returns {void}
 	 */
 	update(_dt) {
-		if (this.game.input.isKeyPressed(Input.KEYS.ENTER)) {
-			this.game.stateMachine.change(StateName.TitleScreen);
+		const { input, stateMachine } = this.game;
+
+		if (input.isKeyPressed(Input.KEYS.ENTER)) {
+			stateMachine.change(StateName.TitleScreen);
+		} else if (input.isKeyPressed(Input.KEYS.R)) {
+			stateMachine.change(StateName.CharacterSelect);
 		}
 	}
 
@@ -24,13 +29,20 @@ export default class GameOverState extends State {
 	 * @returns {void}
 	 */
 	render(context) {
-		context.fillStyle = "white";
+		const isVictory = this.props?.isVictory ?? false;
+
 		context.textAlign = "center";
+		context.fillStyle = isVictory ? "#f2d48a" : "#c0392b";
 		context.font = "40px sans-serif";
-		context.fillText("Game Over", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
+		context.fillText(
+			isVictory ? "Victory" : "You Died",
+			CANVAS_WIDTH / 2,
+			CANVAS_HEIGHT / 2,
+		);
+		context.fillStyle = "white";
 		context.font = "16px sans-serif";
 		context.fillText(
-			"Press Enter to return to the title",
+			"Enter to return to the title   R to retry",
 			CANVAS_WIDTH / 2,
 			CANVAS_HEIGHT - 40,
 		);

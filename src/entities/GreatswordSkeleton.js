@@ -1,3 +1,4 @@
+import { GREATSWORD_SKELETON_ATTACK } from "@src/config/attacks.js";
 import {
 	GREATSWORD_SKELETON_MAX_HEALTH,
 	GREATSWORD_SKELETON_SPEED,
@@ -22,6 +23,7 @@ export default class GreatswordSkeleton extends Enemy {
 		this.walkImage = ImageName.GreatswordSkeletonWalk;
 		this.hurtImage = ImageName.GreatswordSkeletonHurt;
 		this.deathImage = ImageName.GreatswordSkeletonDeath;
+		this.attackProfile = GREATSWORD_SKELETON_ATTACK;
 		this.createStateMachine();
 	}
 }

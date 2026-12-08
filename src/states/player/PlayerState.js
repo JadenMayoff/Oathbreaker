@@ -1,9 +1,9 @@
 import Animation from "@lib/Animation.js";
+import Input from "@lib/Input.js";
 import Sprite from "@lib/Sprite.js";
 import State from "@lib/State.js";
 import Timer from "@lib/Timer.js";
 import { Direction, PlayerStateName } from "@src/enums.js";
-import Input from "@lib/Input.js";
 
 /**
  * Base state for one knight behavior, its animation, and its timer. It is

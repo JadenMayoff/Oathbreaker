@@ -1,16 +1,25 @@
+import { getRandomNumber } from "@lib/Random.js";
 import StateMachine from "@lib/StateMachine.js";
+import Vector from "@lib/Vector.js";
+import { GREATSWORD_SKELETON_ATTACK } from "@src/config/attacks.js";
 import {
+	ENEMY_ARRIVE_DISTANCE,
 	ENEMY_DAMAGE_COOLDOWN,
+	ENEMY_FIRST_ATTACK_DELAY_MAX,
+	ENEMY_FIRST_ATTACK_DELAY_MIN,
+	ENEMY_STANDOFF_MARGIN,
+	HURTBOX_WIDTH,
 	KNOCKBACK_DISTANCE,
 	LANE_ALIGN_DISTANCE,
 } from "@src/config/combat.js";
 import { Direction, EnemyStateName, ImageName } from "@src/enums.js";
+import EnemyAttackState from "@src/states/enemy/EnemyAttackState.js";
 import EnemyDeathState from "@src/states/enemy/EnemyDeathState.js";
 import EnemyHurtState from "@src/states/enemy/EnemyHurtState.js";
 import EnemyIdleState from "@src/states/enemy/EnemyIdleState.js";
+import EnemyState from "@src/states/enemy/EnemyState.js";
 import EnemyWalkState from "@src/states/enemy/EnemyWalkState.js";
 import Actor from "./Actor.js";
-
 
 /**
  * Shared health, lane walk, and hurt logic for arena enemies and the boss.
@@ -47,6 +56,17 @@ export default class Enemy extends Actor {
 	/** @type {string} */
 	deathImage = ImageName.GreatswordSkeletonDeath;
 
+	/** The attack this enemy uses, subclasses will swap in their own
+	 * @type {EnemyAttackProfile}
+	 */
+	attackProfile = GREATSWORD_SKELETON_ATTACK;
+
+	/** @type {number} Seconds until the next attack can start. */
+	attackCooldown = getRandomNumber(
+		ENEMY_FIRST_ATTACK_DELAY_MIN,
+		ENEMY_FIRST_ATTACK_DELAY_MAX,
+	);
+
 	/** @type {StateMachine} */
 	stateMachine = new StateMachine();
 
@@ -78,6 +98,10 @@ export default class Enemy extends Actor {
 			new EnemyWalkState(this.services, this),
 		);
 		this.stateMachine.add(
+			EnemyStateName.Attack,
+			new EnemyAttackState(this.services, this),
+		);
+		this.stateMachine.add(
 			EnemyStateName.Hurt,
 			new EnemyHurtState(this.services, this),
 		);
@@ -86,23 +110,17 @@ export default class Enemy extends Actor {
 			new EnemyDeathState(this.services, this),
 		);
 
-		const direction = this.getLaneDirection();
-
-		if (direction) {
-			this.setFacing(direction);
-		}
-
+		this.facePlayer();
 		this.stateMachine.change(EnemyStateName.Idle, {});
 	}
 
-	/**
-	 * Updates the active state and the invulnerability timer.
-	 *
+	/** Updates the active state and the damage and attack timers.
 	 * @param {number} dt Elapsed seconds.
 	 * @returns {void}
 	 */
 	update(dt) {
 		this.damageCooldown = Math.max(0, this.damageCooldown - dt);
+		this.attackCooldown = Math.max(0, this.attackCooldown - dt);
 		this.stateMachine.update(dt);
 	}
 
@@ -159,6 +177,113 @@ export default class Enemy extends Actor {
 	/** @returns {boolean} Whether health has reached zero. */
 	get isDead() {
 		return this.health === 0;
+	}
+
+	/** @returns {EnemyState} The active state, which answers for hitboxes. */
+	get state() {
+		return /** @type {EnemyState} */ (this.stateMachine.currentState);
+	}
+
+	/** @returns {boolean} Whether an attack can start now. */
+	get canAttack() {
+		return this.attackCooldown === 0 && !this.player.isDead;
+	}
+
+	/**
+	 * Starts the wait before the next attack.
+	 *
+	 * @returns {void}
+	 */
+	startAttackCooldown() {
+		this.attackCooldown = this.attackProfile.cooldown;
+	}
+
+	/**
+	 * How far from the player's center this enemy stands to attack: just
+	 * inside its reach plus half the player's body.
+	 *
+	 * @returns {number} Horizontal distance in pixels.
+	 */
+	get standoffDistance() {
+		return (
+			this.attackProfile.attack.reach +
+			HURTBOX_WIDTH / 2 -
+			ENEMY_STANDOFF_MARGIN
+		);
+	}
+
+	/**
+	 * Returns the frame position to attack from: beside the player on the
+	 * side this enemy is already on, at the player's Y. If that side is
+	 * past the arena wall, it uses the other side.
+	 *
+	 * @returns {Vector} Target frame position.
+	 */
+	getAttackSlot() {
+		const side = this.position.x < this.player.position.x ? -1 : 1;
+		const preferred = new Vector(
+			this.player.position.x + side * this.standoffDistance,
+			this.player.position.y,
+		);
+
+		if (this.canOccupy(preferred)) {
+			return preferred;
+		}
+
+		return new Vector(
+			this.player.position.x - side * this.standoffDistance,
+			this.player.position.y,
+		);
+	}
+
+	/**
+	 * Returns how far the attack slot is from this enemy.
+	 *
+	 * @returns {{ dx: number; dy: number }} Offset to the slot in pixels.
+	 */
+	getOffsetToSlot() {
+		const slot = this.getAttackSlot();
+
+		return {
+			dx: slot.x - this.position.x,
+			dy: slot.y - this.position.y,
+		};
+	}
+
+	/**
+	 * Returns whether this enemy is close enough to its slot to attack. The
+	 * walk state uses a tighter distance to stop, so it does not jitter
+	 * between idle and walk.
+	 *
+	 * @param {number} [tolerance=LANE_ALIGN_DISTANCE] Allowed pixels on each axis.
+	 * @returns {boolean} Whether it is lined up beside the player.
+	 */
+	isInAttackPosition(tolerance = LANE_ALIGN_DISTANCE) {
+		const { dx, dy } = this.getOffsetToSlot();
+
+		return Math.abs(dx) <= tolerance && Math.abs(dy) <= tolerance;
+	}
+
+	/**
+	 * Returns whether this enemy has reached its slot and should stop walking.
+	 *
+	 * @returns {boolean} Whether it is within the arrive distance.
+	 */
+	hasArrivedAtSlot() {
+		return this.isInAttackPosition(ENEMY_ARRIVE_DISTANCE);
+	}
+
+	/**
+	 * Turns left or right toward the player.
+	 *
+	 * @returns {void}
+	 */
+	facePlayer() {
+		this.setFacing(
+			this.player.position.x < this.position.x
+				? Direction.Left
+				: Direction.Right,
+		);
 	}
 
 	/**
