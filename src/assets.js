@@ -230,6 +230,8 @@ export const imageDefinitions = [
 		400,
 		100,
 	),
+	image(ImageName.Shop, "./assets/shop.png", 1024, 819),
+	image(ImageName.Arena, "./assets/arena.png", 1024, 576),
 ];
 
 /**

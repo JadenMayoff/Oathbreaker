@@ -108,6 +108,16 @@ declare global {
 		readonly isVictory: boolean;
 	};
 
+	/** The knight whose wallet and stats the shrine menu edits. */
+	type UpgradeShopStateProps = {
+		readonly player: Player;
+	};
+
+	/** Something a body cannot overlap. The shop follows its visible pixels. */
+	type Solid = {
+		blocks: (box: CollisionRectangle) => boolean;
+	};
+
 	// Uncomment if you load lib/Matter.js in index.html.
 	// // biome-ignore lint/suspicious/noExplicitAny: this copy of Matter ships without types.
 	// const Matter: any;

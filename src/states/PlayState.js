@@ -1,8 +1,8 @@
 import { isAABBCollision } from "@lib/Collision.js";
+import Input from "@lib/Input.js";
 import State from "@lib/State.js";
 import Vector from "@lib/Vector.js";
 import {
-	ARENA,
 	ARMORED_ORC_SPAWN_X,
 	ARMORED_ORC_SPAWN_Y,
 	DEBUG_HIT_DAMAGE,
@@ -15,19 +15,23 @@ import {
 	PLAYER_SPAWN_Y,
 	ROUND_END_DELAY,
 } from "@src/config/combat.js";
+import { SHRINE_X, SHRINE_Y } from "@src/config/upgrades.js";
 import {
 	CANVAS_HEIGHT,
 	CANVAS_WIDTH,
 	DEBUG_HURT_KEY,
 	DEBUG_TOGGLE_KEY,
 } from "@src/config.js";
+import ActorEntity from "@src/entities/Actor.js";
 import ArmoredOrc from "@src/entities/ArmoredOrc.js";
 import DemonBoss from "@src/entities/DemonBoss.js";
 import GreatswordSkeleton from "@src/entities/GreatswordSkeleton.js";
 import Knight from "@src/entities/Knight.js";
 import KnightTemplar from "@src/entities/KnightTemplar.js";
-import { CharacterName, Direction, StateName } from "@src/enums.js";
+import { CharacterName, Direction, ImageName, StateName } from "@src/enums.js";
 import SoulDrop from "@src/objects/SoulDrop.js";
+import SoulShrine from "@src/objects/SoulShrine.js";
+import UpgradeShopState from "@src/states/UpgradeShopState.js";
 
 /**
  * Builds the knight chosen on the select screen.
@@ -59,6 +63,12 @@ export default class PlayState extends State {
 	/** @type {SoulDrop[]} */
 	souls = [];
 
+	/** @type {SoulShrine | undefined} */
+	shrine;
+
+	/** @type {UpgradeShopState | undefined} */
+	shop;
+
 	/** @type {number} Seconds since the round was won or lost. */
 	roundEndTimer = 0;
 
@@ -73,6 +83,8 @@ export default class PlayState extends State {
 
 		this.roundEndTimer = 0;
 		this.souls = [];
+		this.shop = undefined;
+		this.shrine = new SoulShrine(this.game, SHRINE_X, SHRINE_Y);
 
 		const player = createPlayer(this.game, props.character);
 
@@ -92,6 +104,12 @@ export default class PlayState extends State {
 			),
 			new DemonBoss(this.game, player, DEMON_BOSS_SPAWN_X, DEMON_BOSS_SPAWN_Y),
 		];
+
+		player.solids = [this.shrine];
+
+		for (const enemy of this.enemies) {
+			enemy.solids = [this.shrine];
+		}
 
 		this.game.debug.watch("Player", {
 			state: () => player.state.constructor.name,
@@ -124,6 +142,17 @@ export default class PlayState extends State {
 			debug.setVisible(!debug.isVisible);
 		}
 
+		if (this.shop) {
+			this.shop.update(dt);
+
+			if (this.shop.isClosed) {
+				this.shop.exit();
+				this.shop = undefined;
+			} else {
+				return;
+			}
+		}
+
 		if (input.isKeyPressed(DEBUG_HURT_KEY)) {
 			const sourceX =
 				player.facing === Direction.Left
@@ -147,6 +176,7 @@ export default class PlayState extends State {
 		this.spawnSoulDrops();
 		this.updateSouls(dt);
 		this.collectSouls(player);
+		this.tryOpenShop(player);
 		this.updateRoundEnd(player, dt);
 	}
 
@@ -276,31 +306,81 @@ export default class PlayState extends State {
 	}
 
 	/**
-	 * Waits a moment after the knight dies or the last enemy falls, so the
-	 * death strip can play, then shows the result.
+	 * Opens the shrine when the knight is in front of it and presses E.
+	 * Only idle and walk can open it, so a swing is not frozen mid-attack.
+	 *
+	 * @param {Player} player Knight who may open the shop.
+	 * @returns {void}
+	 */
+	tryOpenShop(player) {
+		const shrine = this.shrine;
+
+		if (
+			!shrine ||
+			!player.canOpenShop ||
+			!shrine.overlaps(player.getHurtbox())
+		) {
+			return;
+		}
+
+		if (!this.game.input.isKeyPressed(Input.KEYS.E)) {
+			return;
+		}
+
+		this.shop = new UpgradeShopState(this.game);
+		this.shop.enter({ player });
+	}
+
+	/**
+	 * Returns whether every enemy has fallen, every soul is collected, and
+	 * the knight is still alive. The shrine can still be used until Enter.
+	 *
+	 * @param {Player} player Knight whose life decides the result.
+	 * @returns {boolean} Whether the clear is waiting for Enter.
+	 */
+	canLeaveArena(player) {
+		return (
+			!player.isDead &&
+			!this.shop &&
+			this.souls.length === 0 &&
+			this.enemies.every((enemy) => enemy.isDead)
+		);
+	}
+
+	/**
+	 * A dead knight still waits out the loss delay. A cleared arena stays
+	 * open, so souls can be spent, until Enter.
 	 *
 	 * @param {Player} player Knight whose life decides the result.
 	 * @param {number} dt Elapsed seconds.
 	 * @returns {void}
 	 */
 	updateRoundEnd(player, dt) {
-		const isVictory = this.enemies.every((enemy) => enemy.isDead);
+		if (player.isDead) {
+			this.roundEndTimer += dt;
 
-		if (!player.isDead && !isVictory) {
+			if (this.roundEndTimer >= ROUND_END_DELAY) {
+				this.game.stateMachine.change(StateName.GameOver, {
+					isVictory: false,
+				});
+			}
+
 			return;
 		}
 
-		this.roundEndTimer += dt;
+		if (!this.canLeaveArena(player)) {
+			return;
+		}
 
-		if (this.roundEndTimer >= ROUND_END_DELAY) {
+		if (this.game.input.isKeyPressed(Input.KEYS.ENTER)) {
 			this.game.stateMachine.change(StateName.GameOver, {
-				isVictory: !player.isDead,
+				isVictory: true,
 			});
 		}
 	}
 
 	/**
-	 * Draws the floor, the wall margin, and the cast from back to front.
+	 * Draws the courtyard, then the cast from back to front.
 	 *
 	 * @param {CanvasRenderingContext2D} context Rendering context.
 	 * @returns {void}
@@ -312,13 +392,15 @@ export default class PlayState extends State {
 			return;
 		}
 
-		context.fillStyle = "#14110f";
-		context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-		context.fillStyle = "#3a332c";
-		context.fillRect(ARENA.x, ARENA.y, ARENA.width, ARENA.height);
+		this.renderBackground(context);
 
-		/** @type {Actor[]} */
+		/** @type {Array<Actor | SoulShrine>} */
 		const actors = [player, ...this.enemies];
+
+		if (this.shrine) {
+			actors.push(this.shrine);
+		}
+
 		actors.sort((a, b) => a.sortY - b.sortY);
 
 		for (const actor of actors) {
@@ -329,6 +411,15 @@ export default class PlayState extends State {
 			soul.render(context);
 		}
 
+		if (
+			this.shrine &&
+			!this.shop &&
+			!player.isDead &&
+			this.shrine.overlaps(player.getHurtbox())
+		) {
+			this.shrine.renderPrompt(context);
+		}
+
 		if (this.game.debug.isVisible) {
 			this.renderDebug(context, actors, player);
 		}
@@ -337,7 +428,7 @@ export default class PlayState extends State {
 		context.textAlign = "left";
 		context.fillStyle = "white";
 		context.fillText(
-			"WASD move   J light   K heavy   H heal   F test hit   Q debug",
+			"WASD move   J light   K heavy   H heal   E shop   F test hit   Q debug",
 			20,
 			14,
 		);
@@ -346,6 +437,35 @@ export default class PlayState extends State {
 		context.fillText(`Souls ${player.souls}`, CANVAS_WIDTH - 12, 14);
 		context.fillStyle = "#9ddeaf";
 		context.fillText(`Flasks ${player.flasks}`, CANVAS_WIDTH - 12, 28);
+
+		if (this.canLeaveArena(player)) {
+			context.textAlign = "center";
+			context.fillStyle = "#f2d48a";
+			context.font = "14px sans-serif";
+			context.fillText(
+				"Enter to continue",
+				CANVAS_WIDTH / 2,
+				CANVAS_HEIGHT - 18,
+			);
+		}
+
+		this.shop?.render(context);
+	}
+
+	/**
+	 * Draws the castle courtyard across the whole canvas. Smoothing is on for
+	 * this draw only, because the sheet is not an even multiple of the canvas.
+	 *
+	 * @param {CanvasRenderingContext2D} context Rendering context.
+	 * @returns {void}
+	 */
+	renderBackground(context) {
+		context.save();
+		context.imageSmoothingEnabled = true;
+		this.game.images
+			.get(ImageName.Arena)
+			.render(context, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+		context.restore();
 	}
 
 	/**
@@ -353,7 +473,7 @@ export default class PlayState extends State {
 	 * hitbox (orange) for tuning reach and lane tolerance.
 	 *
 	 * @param {CanvasRenderingContext2D} context Rendering context.
-	 * @param {Actor[]} actors Everyone in the arena.
+	 * @param {Array<Actor | SoulShrine>} actors Everyone in the arena.
 	 * @param {Player} player Knight whose hitbox is drawn.
 	 * @returns {void}
 	 */
@@ -362,6 +482,10 @@ export default class PlayState extends State {
 		context.lineWidth = 1;
 
 		for (const actor of actors) {
+			if (!(actor instanceof ActorEntity)) {
+				continue;
+			}
+
 			const hurtbox = actor.getHurtbox();
 			const feet = actor.getFeetBox();
 
@@ -381,6 +505,19 @@ export default class PlayState extends State {
 		if (hitbox) {
 			context.fillStyle = "rgba(255, 140, 0, 0.45)";
 			context.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
+		}
+
+		if (this.shrine) {
+			const interact = this.shrine.getInteractBox();
+
+			this.shrine.renderCollision(context);
+			context.strokeStyle = "rgba(242, 212, 138, 0.9)";
+			context.strokeRect(
+				Math.round(interact.x) + 0.5,
+				Math.round(interact.y) + 0.5,
+				interact.width,
+				interact.height,
+			);
 		}
 
 		for (const soul of this.souls) {

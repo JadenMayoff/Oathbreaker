@@ -25,6 +25,9 @@ export default class Actor {
 	/** @type {Facing} */
 	facing = Direction.Right;
 
+	/** @type {Solid[]} Obstacles this body cannot overlap, such as the shop. */
+	solids = [];
+
 	/**
 	 * @param {number} x Initial horizontal position of the frame.
 	 * @param {number} y Initial vertical position of the frame.
@@ -95,20 +98,25 @@ export default class Actor {
 	}
 
 	/**
-	 * Returns whether the body box fits in the arena at a position.
+	 * Returns whether the body box fits in the arena at a position and does
+	 * not overlap a solid, such as the shop.
 	 *
 	 * @param {Vector} position Candidate frame position.
-	 * @returns {boolean} Whether the body stays inside the arena.
+	 * @returns {boolean} Whether the body can stand there.
 	 */
 	canOccupy(position) {
 		const hurtbox = this.getHurtbox(position);
-
-		return (
+		const insideArena =
 			hurtbox.x >= ARENA.x &&
 			hurtbox.y >= ARENA.y &&
 			hurtbox.x + hurtbox.width <= ARENA.x + ARENA.width &&
-			hurtbox.y + hurtbox.height <= ARENA.y + ARENA.height
-		);
+			hurtbox.y + hurtbox.height <= ARENA.y + ARENA.height;
+
+		if (!insideArena) {
+			return false;
+		}
+
+		return !this.solids.some((solid) => solid.blocks(hurtbox));
 	}
 
 	/**

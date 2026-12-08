@@ -71,6 +71,16 @@ export const ImageName = {
 	ArmoredOrcAttack: "armored-orc-attack",
 	DemonBossAttack: "demon-boss-attack",
 	Soul: "soul",
+	Shop: "shop",
+	Arena: "arena",
+};
+
+/** Rows in the soul shrine, in menu order. */
+export const UpgradeName = {
+	MaxHp: "max-hp",
+	Attack: "attack",
+	HeavyCooldown: "heavy-cooldown",
+	Flask: "flask",
 };
 
 export const SoundName = {};

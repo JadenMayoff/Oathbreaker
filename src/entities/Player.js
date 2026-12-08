@@ -8,9 +8,17 @@ import {
 	KNIGHT_SPEED,
 } from "@src/config/combat.js";
 import {
+	ATTACK_COST,
+	ATTACK_GAIN,
+	FLASK_COST,
+	FLASK_GAIN,
 	FLASK_HEAL,
 	HEAL_FLASH_DURATION,
+	HEAVY_COOLDOWN_COST,
 	HEAVY_COOLDOWN_MIN,
+	HEAVY_COOLDOWN_REDUCTION,
+	MAX_HP_COST,
+	MAX_HP_GAIN,
 	STARTING_FLASKS,
 } from "@src/config/upgrades.js";
 import { Direction, ImageName, PlayerStateName } from "@src/enums.js";
@@ -211,6 +219,85 @@ export default class Player extends Actor {
 		return attack.damage + this.attackDamageBonus;
 	}
 
+	/**
+	 * Removes souls when the wallet can cover a price.
+	 *
+	 * @param {number} cost Souls to spend.
+	 * @returns {boolean} Whether the purchase was paid.
+	 */
+	trySpendSouls(cost) {
+		if (this.souls < cost) {
+			return false;
+		}
+
+		this.souls -= cost;
+		return true;
+	}
+
+	/**
+	 * Raises max health and current health by one.
+	 *
+	 * @returns {boolean} Whether the purchase was paid.
+	 */
+	upgradeMaxHealth() {
+		if (!this.trySpendSouls(MAX_HP_COST)) {
+			return false;
+		}
+
+		this.maxHealth += MAX_HP_GAIN;
+		this.health += MAX_HP_GAIN;
+		return true;
+	}
+
+	/**
+	 * Adds one point of damage to every swing.
+	 *
+	 * @returns {boolean} Whether the purchase was paid.
+	 */
+	upgradeAttack() {
+		if (!this.trySpendSouls(ATTACK_COST)) {
+			return false;
+		}
+
+		this.attackDamageBonus += ATTACK_GAIN;
+		return true;
+	}
+
+	/**
+	 * Shortens the heavy attack, and trims any cooldown already running.
+	 *
+	 * @returns {boolean} Whether the purchase was paid.
+	 */
+	upgradeHeavyCooldown() {
+		if (
+			!this.canReduceHeavyCooldown ||
+			!this.trySpendSouls(HEAVY_COOLDOWN_COST)
+		) {
+			return false;
+		}
+
+		this.heavyCooldownReduction += HEAVY_COOLDOWN_REDUCTION;
+		this.heavyCooldown = Math.min(
+			this.heavyCooldown,
+			this.effectiveHeavyCooldown,
+		);
+		return true;
+	}
+
+	/**
+	 * Adds one flask.
+	 *
+	 * @returns {boolean} Whether the purchase was paid.
+	 */
+	upgradeFlask() {
+		if (!this.trySpendSouls(FLASK_COST)) {
+			return false;
+		}
+
+		this.flasks += FLASK_GAIN;
+		return true;
+	}
+
 	/** @returns {boolean} Whether health has reached zero. */
 	get isDead() {
 		return this.health === 0;
@@ -226,6 +313,23 @@ export default class Player extends Actor {
 		return this.heavyCooldown === 0;
 	}
 
+	/** @returns {boolean} Whether another purchase would still shorten the heavy attack. */
+	get canReduceHeavyCooldown() {
+		return (
+			this.attacks.heavyCooldown - this.heavyCooldownReduction >
+			HEAVY_COOLDOWN_MIN
+		);
+	}
+
+	/** @returns {boolean} Whether the knight is idle or walking, so the shrine can open. */
+	get canOpenShop() {
+		return (
+			!this.isDead &&
+			(this.state instanceof PlayerIdleState ||
+				this.state instanceof PlayerWalkState)
+		);
+	}
+
 	/** @returns {number} Seconds K must wait, after any reduction, and never below the floor. */
 	get effectiveHeavyCooldown() {
 		return Math.max(
@@ -236,7 +340,9 @@ export default class Player extends Actor {
 
 	/** @returns {number} Heavy cooldown progress from 0 (just used) to 1 (ready), for the HUD. */
 	get heavyCooldownProgress() {
-		return 1 - this.heavyCooldown / this.effectiveHeavyCooldown;
+		const remaining = this.heavyCooldown / this.effectiveHeavyCooldown;
+
+		return Math.min(1, Math.max(0, 1 - remaining));
 	}
 
 	/**
