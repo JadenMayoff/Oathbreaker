@@ -3,6 +3,7 @@ import {
 	ARMORED_ORC_MAX_HEALTH,
 	ARMORED_ORC_SPEED,
 } from "@src/config/combat.js";
+import { ARMORED_ORC_SOULS } from "@src/config/upgrades.js";
 import { ImageName } from "@src/enums.js";
 import Enemy from "./Enemy.js";
 
@@ -24,6 +25,7 @@ export default class ArmoredOrc extends Enemy {
 		this.hurtImage = ImageName.ArmoredOrcHurt;
 		this.deathImage = ImageName.ArmoredOrcDeath;
 		this.attackProfile = ARMORED_ORC_ATTACK;
+		this.soulValue = ARMORED_ORC_SOULS;
 		this.createStateMachine();
 	}
 }

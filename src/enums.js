@@ -70,6 +70,7 @@ export const ImageName = {
 	GreatswordSkeletonAttack: "greatsword-skeleton-attack",
 	ArmoredOrcAttack: "armored-orc-attack",
 	DemonBossAttack: "demon-boss-attack",
+	Soul: "soul",
 };
 
 export const SoundName = {};

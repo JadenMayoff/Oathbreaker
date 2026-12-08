@@ -34,6 +34,9 @@ export default class Player extends Actor {
 	/** @type {number} */
 	maxHealth = KNIGHT_MAX_HEALTH;
 
+	/** @type {number} Souls collected from defeated enemies. */
+	souls = 0;
+
 	/** @type {number} */
 	damageCooldown = 0;
 
@@ -143,6 +146,16 @@ export default class Player extends Actor {
 		}
 
 		this.stateMachine.change(PlayerStateName.Hurt, { sourcePosition });
+	}
+
+	/**
+	 * Adds souls from a collected drop.
+	 *
+	 * @param {number} amount Souls to add.
+	 * @returns {void}
+	 */
+	addSouls(amount) {
+		this.souls += amount;
 	}
 
 	/** @returns {boolean} Whether health has reached zero. */

@@ -3,6 +3,7 @@ import {
 	GREATSWORD_SKELETON_MAX_HEALTH,
 	GREATSWORD_SKELETON_SPEED,
 } from "@src/config/combat.js";
+import { GREATSWORD_SKELETON_SOULS } from "@src/config/upgrades.js";
 import { ImageName } from "@src/enums.js";
 import Enemy from "./Enemy.js";
 
@@ -24,6 +25,7 @@ export default class GreatswordSkeleton extends Enemy {
 		this.hurtImage = ImageName.GreatswordSkeletonHurt;
 		this.deathImage = ImageName.GreatswordSkeletonDeath;
 		this.attackProfile = GREATSWORD_SKELETON_ATTACK;
+		this.soulValue = GREATSWORD_SKELETON_SOULS;
 		this.createStateMachine();
 	}
 }

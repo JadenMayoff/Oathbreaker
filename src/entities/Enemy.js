@@ -41,6 +41,12 @@ export default class Enemy extends Actor {
 	/** @type {number} */
 	maxHealth = 1;
 
+	/** @type {number} Souls spawned the first time this enemy dies. */
+	soulValue = 0;
+
+	/** @type {boolean} Whether that soul has already been spawned. */
+	soulDropped = false;
+
 	/** @type {number} */
 	damageCooldown = 0;
 

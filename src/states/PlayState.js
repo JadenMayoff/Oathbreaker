@@ -27,6 +27,7 @@ import GreatswordSkeleton from "@src/entities/GreatswordSkeleton.js";
 import Knight from "@src/entities/Knight.js";
 import KnightTemplar from "@src/entities/KnightTemplar.js";
 import { CharacterName, Direction, StateName } from "@src/enums.js";
+import SoulDrop from "@src/objects/SoulDrop.js";
 
 /**
  * Builds the knight chosen on the select screen.
@@ -55,6 +56,9 @@ export default class PlayState extends State {
 	/** @type {Enemy[]} */
 	enemies = [];
 
+	/** @type {SoulDrop[]} */
+	souls = [];
+
 	/** @type {number} Seconds since the round was won or lost. */
 	roundEndTimer = 0;
 
@@ -68,6 +72,7 @@ export default class PlayState extends State {
 		super.enter(props);
 
 		this.roundEndTimer = 0;
+		this.souls = [];
 
 		const player = createPlayer(this.game, props.character);
 
@@ -91,6 +96,7 @@ export default class PlayState extends State {
 		this.game.debug.watch("Player", {
 			state: () => player.state.constructor.name,
 			health: () => `${player.health} / ${player.maxHealth}`,
+			souls: () => player.souls,
 			heavyCooldown: () => player.heavyCooldown.toFixed(2),
 			facing: () => player.facing,
 		});
@@ -135,6 +141,9 @@ export default class PlayState extends State {
 
 		this.checkPlayerAttack(player);
 		this.checkEnemyAttacks(player);
+		this.spawnSoulDrops();
+		this.updateSouls(dt);
+		this.collectSouls(player);
 		this.updateRoundEnd(player, dt);
 	}
 
@@ -202,6 +211,64 @@ export default class PlayState extends State {
 	}
 
 	/**
+	 * Spawns one soul the first time an enemy is dead.
+	 *
+	 * @returns {void}
+	 */
+	spawnSoulDrops() {
+		for (const enemy of this.enemies) {
+			if (!enemy.isDead || enemy.soulDropped || enemy.soulValue <= 0) {
+				continue;
+			}
+
+			enemy.soulDropped = true;
+			this.souls.push(
+				new SoulDrop(
+					this.game,
+					enemy.position.x,
+					enemy.position.y,
+					enemy.soulValue,
+				),
+			);
+		}
+	}
+
+	/**
+	 * Advances every soul still on the ground.
+	 *
+	 * @param {number} dt Elapsed seconds.
+	 * @returns {void}
+	 */
+	updateSouls(dt) {
+		for (const soul of this.souls) {
+			soul.update(dt);
+		}
+	}
+
+	/**
+	 * Adds a soul to the knight when its body overlaps the sparkle.
+	 *
+	 * @param {Player} player Knight that can collect.
+	 * @returns {void}
+	 */
+	collectSouls(player) {
+		if (player.isDead) {
+			return;
+		}
+
+		const hurtbox = player.getHurtbox();
+
+		this.souls = this.souls.filter((soul) => {
+			if (!isAABBCollision(hurtbox, soul.getPickupBox())) {
+				return true;
+			}
+
+			player.addSouls(soul.value);
+			return false;
+		});
+	}
+
+	/**
 	 * Waits a moment after the knight dies or the last enemy falls, so the
 	 * death strip can play, then shows the result.
 	 *
@@ -251,18 +318,25 @@ export default class PlayState extends State {
 			actor.render(context);
 		}
 
+		for (const soul of this.souls) {
+			soul.render(context);
+		}
+
 		if (this.game.debug.isVisible) {
 			this.renderDebug(context, actors, player);
 		}
 
-		context.fillStyle = "white";
-		context.textAlign = "left";
 		context.font = "12px sans-serif";
+		context.textAlign = "left";
+		context.fillStyle = "white";
 		context.fillText(
 			"WASD move   J light   K heavy   F test hit   Q debug",
 			20,
 			14,
 		);
+		context.textAlign = "right";
+		context.fillStyle = "#f2d48a";
+		context.fillText(`Souls ${player.souls}`, CANVAS_WIDTH - 12, 14);
 	}
 
 	/**
@@ -298,6 +372,18 @@ export default class PlayState extends State {
 		if (hitbox) {
 			context.fillStyle = "rgba(255, 140, 0, 0.45)";
 			context.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
+		}
+
+		for (const soul of this.souls) {
+			const pickup = soul.getPickupBox();
+
+			context.strokeStyle = "rgba(242, 212, 138, 0.9)";
+			context.strokeRect(
+				Math.round(pickup.x) + 0.5,
+				Math.round(pickup.y) + 0.5,
+				pickup.width,
+				pickup.height,
+			);
 		}
 
 		for (const enemy of this.enemies) {
