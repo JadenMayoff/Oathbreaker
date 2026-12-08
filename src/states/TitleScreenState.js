@@ -17,7 +17,7 @@ export default class TitleScreenState extends State {
 		const { input, stateMachine } = this.game;
 
 		if (input.isKeyPressed(Input.KEYS.ENTER)) {
-			stateMachine.change(StateName.Play);
+			stateMachine.change(StateName.CharacterSelect);
 		} else if (input.isKeyPressed(Input.KEYS.I)) {
 			stateMachine.change(StateName.Instructions);
 		}
@@ -31,10 +31,10 @@ export default class TitleScreenState extends State {
 		context.fillStyle = "white";
 		context.textAlign = "center";
 		context.font = "40px sans-serif";
-		context.fillText("Game Name", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 3);
+		context.fillText("Oathbreaker", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 3);
 		context.font = "16px sans-serif";
 		context.fillText(
-			"Press Enter to play, I for instructions",
+			"Press Enter to choose a knight, I for instructions",
 			CANVAS_WIDTH / 2,
 			(CANVAS_HEIGHT * 2) / 3,
 		);

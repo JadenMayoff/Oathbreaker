@@ -1,14 +1,11 @@
 // Every typedef used by more than one file goes in here, so the whole game
 // shares one definition. A typedef only one file uses can stay in that file.
-//
-// For example:
-//
-// /** Where an enemy spawns, read from a level's JSON. */
-// type SpawnPoint = {
-// 	x: number;
-// 	y: number;
-// 	type: EnemyType;
-// };
+
+import type Sprite from "@lib/Sprite.js";
+import type VectorValue from "@lib/Vector.js";
+import type ActorEntity from "./entities/Actor.js";
+import type EnemyEntity from "./entities/Enemy.js";
+import type PlayerEntity from "./entities/Player.js";
 
 declare global {
 	/** One frame's rectangle on a sprite sheet, used by Sprite.loadByConfig(). */
@@ -19,9 +16,99 @@ declare global {
 		height: number;
 	};
 
+	type Vector = VectorValue;
+	type Actor = ActorEntity;
+	type Player = PlayerEntity;
+	type Enemy = EnemyEntity;
+
+	type Directions = {
+		readonly Up: "up";
+		readonly Down: "down";
+		readonly Left: "left";
+		readonly Right: "right";
+	};
+
+	/** One of the four directions an actor can move. */
+	type DirectionName = Directions[keyof Directions];
+
+	/** Horizontal facing. These sheets have no up or down row, so vertical movement keeps this. */
+	type Facing = Directions["Left"] | Directions["Right"];
+
+	type MovementInput = {
+		readonly x: number;
+		readonly y: number;
+	};
+
+	/** One drawn frame. Mirroring follows the actor's current facing. */
+	type ActorFrame = {
+		readonly sprite: Sprite;
+		readonly isMirrored: boolean;
+	};
+
+	/** Data passed from character select into the arena. */
+	type PlayStateProps = {
+		readonly character: string;
+	};
+
+	/** Data passed into a hurt state: where the hit came from. */
+	type HurtStateProps = {
+		readonly sourcePosition: Vector;
+		readonly knockback?: number;
+	};
+
+	/** An inclusive range of frame indexes, [first, last]. */
+	type FrameRange = readonly [number, number];
+
+	/** One swing: the strip it plays, when it can hit, and what a hit does. */
+	type AttackDefinition = {
+		/** ImageName of the right-facing strip. */
+		readonly image: string;
+		/** Seconds each frame is shown. */
+		readonly frameInterval: number;
+		/** Frame ranges where the hitbox is live. Each range can hit a target once. */
+		readonly activeWindows: readonly FrameRange[];
+		/** Pixels the hitbox reaches in front of the body's center. */
+		readonly reach: number;
+		/** Pixels above or below the attacker's feet that still count as the same lane. */
+		readonly laneTolerance: number;
+		readonly damage: number;
+		/** Pixels the target slides away from the hit. */
+		readonly knockback: number;
+		/** Optional forward step during some frames, stopped by walls. */
+		readonly lunge?: {
+			readonly distance: number;
+			readonly frames: FrameRange;
+		};
+	};
+
+	/** Every attack one playable class can do. */
+	type AttackSet = {
+		/** The J combo, in order. */
+		readonly light: readonly AttackDefinition[];
+		/** The K strike. */
+		readonly heavy: AttackDefinition;
+		/** Seconds before K can be used again. */
+		readonly heavyCooldown: number;
+	};
+
+	/** Data passed into an attack state: which hit of the combo to play. */
+	type AttackStateProps = {
+		readonly comboStep?: number;
+	};
+
+	/** The one attack an enemy uses and how long it waits between uses. */
+	type EnemyAttackProfile = {
+		readonly attack: AttackDefinition;
+		/** Seconds from the start of one attack until the next can start. */
+		readonly cooldown: number;
+	};
+
+	/** Data passed into the game over screen: how the round ended. */
+	type GameOverProps = {
+		readonly isVictory: boolean;
+	};
+
 	// Uncomment if you load lib/Matter.js in index.html.
 	// // biome-ignore lint/suspicious/noExplicitAny: this copy of Matter ships without types.
 	// const Matter: any;
 }
-
-export {};
