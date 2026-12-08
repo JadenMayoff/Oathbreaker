@@ -97,7 +97,10 @@ export default class PlayState extends State {
 			state: () => player.state.constructor.name,
 			health: () => `${player.health} / ${player.maxHealth}`,
 			souls: () => player.souls,
-			heavyCooldown: () => player.heavyCooldown.toFixed(2),
+			flasks: () => player.flasks,
+			attackDamageBonus: () => player.attackDamageBonus,
+			heavyCooldown: () =>
+				`${player.heavyCooldown.toFixed(2)} / ${player.effectiveHeavyCooldown.toFixed(2)}`,
 			facing: () => player.facing,
 		});
 	}
@@ -173,7 +176,11 @@ export default class PlayState extends State {
 				continue;
 			}
 
-			enemy.takeDamage(attack.damage, player.position, attack.knockback);
+			enemy.takeDamage(
+				player.getAttackDamage(attack),
+				player.position,
+				attack.knockback,
+			);
 			state.confirmHit(enemy);
 		}
 	}
@@ -330,13 +337,15 @@ export default class PlayState extends State {
 		context.textAlign = "left";
 		context.fillStyle = "white";
 		context.fillText(
-			"WASD move   J light   K heavy   F test hit   Q debug",
+			"WASD move   J light   K heavy   H heal   F test hit   Q debug",
 			20,
 			14,
 		);
 		context.textAlign = "right";
 		context.fillStyle = "#f2d48a";
 		context.fillText(`Souls ${player.souls}`, CANVAS_WIDTH - 12, 14);
+		context.fillStyle = "#9ddeaf";
+		context.fillText(`Flasks ${player.flasks}`, CANVAS_WIDTH - 12, 28);
 	}
 
 	/**

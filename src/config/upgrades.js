@@ -18,3 +18,15 @@ export const SOUL_BOB_DISTANCE = 3;
 
 /** Radians per second of the bob. */
 export const SOUL_BOB_SPEED = 4;
+
+/** Flasks a knight starts with. Each drink is spent, and the shop refills them. */
+export const STARTING_FLASKS = 1;
+
+/** Health restored by one flask. */
+export const FLASK_HEAL = 2;
+
+/** Seconds the green outline stays after a flask is drunk. */
+export const HEAL_FLASH_DURATION = 0.35;
+
+/** Shortest heavy-attack cooldown, in seconds, after reductions. */
+export const HEAVY_COOLDOWN_MIN = 0.5;
