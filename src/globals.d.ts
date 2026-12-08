@@ -53,7 +53,49 @@ declare global {
 	/** Data passed into a hurt state: where the hit came from. */
 	type HurtStateProps = {
 		readonly sourcePosition: Vector;
+		readonly knockback?: number;
 	};
+
+	/** An inclusive range of frame indexes, [first, last]. */
+	type FrameRange = readonly [number, number];
+
+	/** One swing: the strip it plays, when it can hit, and what a hit does. */
+	type AttackDefinition = {
+		/** ImageName of the right-facing strip. */
+		readonly image: string;
+		/** Seconds each frame is shown. */
+		readonly frameInterval: number;
+		/** Frame ranges where the hitbox is live. Each range can hit a target once. */
+		readonly activeWindows: readonly FrameRange[];
+		/** Pixels the hitbox reaches in front of the body's center. */
+		readonly reach: number;
+		/** Pixels above or below the attacker's feet that still count as the same lane. */
+		readonly laneTolerance: number;
+		readonly damage: number;
+		/** Pixels the target slides away from the hit. */
+		readonly knockback: number;
+		/** Optional forward step during some frames, stopped by walls. */
+		readonly lunge?: {
+			readonly distance: number;
+			readonly frames: FrameRange;
+		};
+	};
+
+	/** Every attack one playable class can do. */
+	type AttackSet = {
+		/** The J combo, in order. */
+		readonly light: readonly AttackDefinition[];
+		/** The K strike. */
+		readonly heavy: AttackDefinition;
+		/** Seconds before K can be used again. */
+		readonly heavyCooldown: number;
+	};
+
+	/** Data passed into an attack state: which hit of the combo to play. */
+	type AttackStateProps = {
+		readonly comboStep?: number;
+	};
+
 
 	// Uncomment if you load lib/Matter.js in index.html.
 	// // biome-ignore lint/suspicious/noExplicitAny: this copy of Matter ships without types.

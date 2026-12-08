@@ -1,11 +1,16 @@
 import StateMachine from "@lib/StateMachine.js";
-import { DAMAGE_COOLDOWN, LANE_ALIGN_DISTANCE } from "@src/config/combat.js";
+import {
+	ENEMY_DAMAGE_COOLDOWN,
+	KNOCKBACK_DISTANCE,
+	LANE_ALIGN_DISTANCE,
+} from "@src/config/combat.js";
 import { Direction, EnemyStateName, ImageName } from "@src/enums.js";
 import EnemyDeathState from "@src/states/enemy/EnemyDeathState.js";
 import EnemyHurtState from "@src/states/enemy/EnemyHurtState.js";
 import EnemyIdleState from "@src/states/enemy/EnemyIdleState.js";
 import EnemyWalkState from "@src/states/enemy/EnemyWalkState.js";
 import Actor from "./Actor.js";
+
 
 /**
  * Shared health, lane walk, and hurt logic for arena enemies and the boss.
@@ -118,13 +123,15 @@ export default class Enemy extends Actor {
 	}
 
 	/**
-	 * Applies damage once per cooldown. At zero health the death strip holds.
+	 * Applies damage and pushes the enemy away from the hit. At zero health
+	 * the death strip holds.
 	 *
 	 * @param {number} amount Damage amount.
 	 * @param {Vector} sourcePosition Position the hit came from.
+	 * @param {number} [knockback=KNOCKBACK_DISTANCE] Pixels to slide away.
 	 * @returns {void}
 	 */
-	takeDamage(amount, sourcePosition) {
+	takeDamage(amount, sourcePosition, knockback = KNOCKBACK_DISTANCE) {
 		if (this.isDead || this.damageCooldown > 0) {
 			return;
 		}
@@ -136,14 +143,17 @@ export default class Enemy extends Actor {
 		}
 
 		this.health = nextHealth;
-		this.damageCooldown = DAMAGE_COOLDOWN;
+		this.damageCooldown = ENEMY_DAMAGE_COOLDOWN;
 
 		if (this.health === 0) {
 			this.stateMachine.change(EnemyStateName.Death, {});
 			return;
 		}
 
-		this.stateMachine.change(EnemyStateName.Hurt, { sourcePosition });
+		this.stateMachine.change(EnemyStateName.Hurt, {
+			sourcePosition,
+			knockback,
+		});
 	}
 
 	/** @returns {boolean} Whether health has reached zero. */

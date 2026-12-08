@@ -26,6 +26,8 @@ export const CharacterName = {
 export const PlayerStateName = {
 	Idle: "idle",
 	Walk: "walk",
+	Attack: "attack",
+	HeavyAttack: "heavy-attack",
 	Hurt: "hurt",
 	Death: "death",
 };
@@ -58,6 +60,12 @@ export const ImageName = {
 	DemonBossWalk: "demon-boss-walk",
 	DemonBossHurt: "demon-boss-hurt",
 	DemonBossDeath: "demon-boss-death",
+	KnightAttack1: "knight-attack-1",
+	KnightAttack2: "knight-attack-2",
+	KnightAttack3: "knight-attack-3",
+	KnightTemplarAttack1: "knight-templar-attack-1",
+	KnightTemplarAttack2: "knight-templar-attack-2",
+	KnightTemplarAttack3: "knight-templar-attack-3",
 };
 
 export const SoundName = {};

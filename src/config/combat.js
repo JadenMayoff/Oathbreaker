@@ -33,6 +33,7 @@ export const DEMON_BOSS_SPEED = 36;
 
 export const DEBUG_HIT_DAMAGE = 1;
 export const DAMAGE_COOLDOWN = 0.45;
+export const ENEMY_DAMAGE_COOLDOWN = 0.1;
 export const BLINK_INTERVAL = 0.08;
 export const KNOCKBACK_DISTANCE = 24;
 export const KNOCKBACK_DURATION = 0.28;

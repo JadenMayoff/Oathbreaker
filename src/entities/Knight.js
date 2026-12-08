@@ -1,6 +1,7 @@
 import { KNIGHT_MAX_HEALTH, KNIGHT_SPEED } from "@src/config/combat.js";
 import { ImageName } from "@src/enums.js";
 import Player from "./Player.js";
+import { KNIGHT_ATTACKS } from "@src/config/attacks.js";
 
 /** The default knight. Faster, with less health than the templar. */
 export default class Knight extends Player {
@@ -18,6 +19,7 @@ export default class Knight extends Player {
 		this.walkImage = ImageName.KnightWalk;
 		this.hurtImage = ImageName.KnightHurt;
 		this.deathImage = ImageName.KnightDeath;
+		this.attacks = KNIGHT_ATTACKS;
 		this.createStateMachine();
 	}
 }

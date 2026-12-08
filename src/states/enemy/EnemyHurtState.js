@@ -9,8 +9,6 @@ import { Direction, EnemyStateName } from "@src/enums.js";
 import { loadStrip } from "@src/sprites.js";
 import EnemyState from "./EnemyState.js";
 
-const KNOCKBACK_SPEED = KNOCKBACK_DISTANCE / KNOCKBACK_DURATION;
-
 /**
  * Picks the direction away from a damage source.
  *
@@ -31,6 +29,7 @@ function knockbackDirection(position, sourcePosition) {
 
 /**
  * Plays the hurt strip and slides away from the hit, then returns to idle.
+ * Heavier hits pass a longer knockback.
  *
  * @extends {EnemyState<HurtStateProps>}
  */
@@ -40,6 +39,9 @@ export default class EnemyHurtState extends EnemyState {
 
 	/** @type {DirectionName} */
 	direction = Direction.Left;
+
+	/** @type {number} Pixels per second to slide this hit. */
+	knockbackSpeed = KNOCKBACK_DISTANCE / KNOCKBACK_DURATION;
 
 	/**
 	 * @param {GameServices} game Browser and game services.
@@ -51,7 +53,7 @@ export default class EnemyHurtState extends EnemyState {
 	}
 
 	/**
-	 * Starts the hurt strip and schedules the return to idle.
+	 * Starts the hurt strip, sets the slide, and schedules the return to idle.
 	 *
 	 * @param {HurtStateProps} props Damage source data.
 	 * @returns {void}
@@ -62,6 +64,8 @@ export default class EnemyHurtState extends EnemyState {
 			this.enemy.position,
 			props.sourcePosition,
 		);
+		this.knockbackSpeed =
+			(props.knockback ?? KNOCKBACK_DISTANCE) / KNOCKBACK_DURATION;
 		this.animation = new Animation(this.hurtFrames, HURT_FRAME_INTERVAL, 1);
 		this.timer.after(KNOCKBACK_DURATION, () => {
 			this.enemy.stateMachine.change(EnemyStateName.Idle, {});
@@ -75,7 +79,7 @@ export default class EnemyHurtState extends EnemyState {
 	 * @returns {void}
 	 */
 	update(dt) {
-		this.enemy.move(this.direction, KNOCKBACK_SPEED * dt);
+		this.enemy.move(this.direction, this.knockbackSpeed * dt);
 		super.update(dt);
 	}
 }

@@ -39,6 +39,10 @@ export default class PlayerIdleState extends PlayerState {
 	update(dt) {
 		super.update(dt);
 
+		if (this.tryStartAttack()) {
+			return;
+		}
+
 		const movement = this.player.getMovementInput();
 
 		if (!this.player.isMoving(movement)) {

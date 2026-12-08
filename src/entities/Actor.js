@@ -56,6 +56,23 @@ export default class Actor {
 	}
 
 	/**
+	 * Returns a thin box along the bottom of the body. Attack hitboxes are
+	 * lanes, so a target is hit when its feet are inside the lane.
+	 *
+	 * @returns {CollisionRectangle} Two-pixel-tall box at the feet.
+	 */
+	getFeetBox() {
+		const hurtbox = this.getHurtbox();
+
+		return {
+			x: hurtbox.x,
+			y: this.sortY - 1,
+			width: hurtbox.width,
+			height: 2,
+		};
+	}
+
+	/**
 	 * Returns whether the body box fits in the arena at a position.
 	 *
 	 * @param {Vector} position Candidate frame position.

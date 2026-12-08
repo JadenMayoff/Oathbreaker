@@ -2,10 +2,13 @@ import Animation from "@lib/Animation.js";
 import Sprite from "@lib/Sprite.js";
 import State from "@lib/State.js";
 import Timer from "@lib/Timer.js";
-import { Direction } from "@src/enums.js";
+import { Direction, PlayerStateName } from "@src/enums.js";
+import Input from "@lib/Input.js";
 
 /**
- * Base state for one knight behavior, its animation, and its timer.
+ * Base state for one knight behavior, its animation, and its timer. It is
+ * also the combat contract PlayState reads each frame: most states have no
+ * hitbox, and attack states override what applies to them.
  *
  * @template [Props=unknown] Transition data type.
  * @extends {State<Props>}
@@ -21,12 +24,30 @@ export default class PlayerState extends State {
 	timer = new Timer();
 
 	/**
+	 * Enemies the current swing window already hit, so each is hit once.
+	 *
+	 * @type {Set<Enemy>}
+	 */
+	hitEnemies = new Set();
+
+	/**
 	 * @param {GameServices} game Browser and game services.
 	 * @param {Player} player Player that owns this state.
 	 */
 	constructor(game, player) {
 		super(game);
 		this.player = player;
+	}
+
+	/**
+	 * Starts each visit with nothing hit yet.
+	 *
+	 * @param {Props} props Transition data.
+	 * @returns {void}
+	 */
+	enter(props) {
+		super.enter(props);
+		this.hitEnemies.clear();
 	}
 
 	/**
@@ -44,6 +65,64 @@ export default class PlayerState extends State {
 	exit() {
 		this.timer.cancelAll();
 		super.exit();
+	}
+
+	/**
+	 * Returns the live attack hitbox. Most states have none.
+	 *
+	 * @returns {CollisionRectangle | undefined} Active hitbox, if any.
+	 */
+	getHitbox() {
+		return undefined;
+	}
+
+	/** @returns {AttackDefinition | undefined} Attack being swung, if any. */
+	get currentAttack() {
+		return undefined;
+	}
+
+	/**
+	 * Returns whether the current swing window can still hit an enemy.
+	 *
+	 * @param {Enemy} enemy Enemy inside the hitbox.
+	 * @returns {boolean} Whether it has not been hit by this window yet.
+	 */
+	canHit(enemy) {
+		return !this.hitEnemies.has(enemy);
+	}
+
+	/**
+	 * Records a hit so this swing window cannot hit that enemy again.
+	 *
+	 * @param {Enemy} enemy Enemy that was hit.
+	 * @returns {void}
+	 */
+	confirmHit(enemy) {
+		this.hitEnemies.add(enemy);
+	}
+
+	/**
+	 * Starts an attack for a pressed key. Idle and Walk call this before
+	 * moving. K is read even on cooldown so the press is not saved for later.
+	 *
+	 * @returns {boolean} Whether an attack started and the caller should stop.
+	 */
+	tryStartAttack() {
+		const { input } = this.game;
+
+		if (input.isKeyPressed(Input.KEYS.J)) {
+			this.player.stateMachine.change(PlayerStateName.Attack, {
+				comboStep: 0,
+			});
+			return true;
+		}
+
+		if (input.isKeyPressed(Input.KEYS.K) && this.player.canHeavyAttack) {
+			this.player.stateMachine.change(PlayerStateName.HeavyAttack, {});
+			return true;
+		}
+
+		return false;
 	}
 
 	/**

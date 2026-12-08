@@ -95,6 +95,42 @@ export const imageDefinitions = [
 		100,
 	),
 	image(
+		ImageName.KnightAttack1,
+		stripPath(PACK_01, "Knight", "Knight_Attack01.png"),
+		700,
+		100,
+	),
+	image(
+		ImageName.KnightAttack2,
+		stripPath(PACK_01, "Knight", "Knight_Attack02.png"),
+		1000,
+		100,
+	),
+	image(
+		ImageName.KnightAttack3,
+		stripPath(PACK_01, "Knight", "Knight_Attack03.png"),
+		1100,
+		100,
+	),
+	image(
+		ImageName.KnightTemplarAttack1,
+		stripPath(PACK_01, "Knight Templar", "Knight Templar_Attack01.png"),
+		700,
+		100,
+	),
+	image(
+		ImageName.KnightTemplarAttack2,
+		stripPath(PACK_01, "Knight Templar", "Knight Templar_Attack02.png"),
+		800,
+		100,
+	),
+	image(
+		ImageName.KnightTemplarAttack3,
+		stripPath(PACK_01, "Knight Templar", "Knight Templar_Attack03.png"),
+		1100,
+		100,
+	),
+	image(
 		ImageName.GreatswordSkeletonIdle,
 		stripPath(PACK_01, "Greatsword Skeleton", "Greatsword Skeleton_Idle.png"),
 		600,

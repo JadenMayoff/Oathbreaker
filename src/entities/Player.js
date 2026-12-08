@@ -12,6 +12,10 @@ import PlayerHurtState from "@src/states/player/PlayerHurtState.js";
 import PlayerIdleState from "@src/states/player/PlayerIdleState.js";
 import PlayerWalkState from "@src/states/player/PlayerWalkState.js";
 import Actor from "./Actor.js";
+import { KNIGHT_ATTACKS } from "@src/config/attacks.js";
+import PlayerState from "@src/states/player/PlayerState.js";
+import PlayerAttackState from "@src/states/player/PlayerAttackState.js";
+import PlayerHeavyAttackState from "@src/states/player/PlayerHeavyAttackState.js";
 
 /**
  * Shared movement, health, and sprite flipping for both playable knights.
@@ -45,6 +49,14 @@ export default class Player extends Actor {
 	/** @type {string} */
 	deathImage = ImageName.KnightDeath;
 
+	/** Light combo, heavy strike, and heavy cooldown.
+	 * @type {AttackSet}
+	 */
+	attacks = KNIGHT_ATTACKS;
+
+	/** @type {number} Seconds until K can be used again. 0 means ready. */
+	heavyCooldown = 0;
+
 	/** @type {StateMachine} */
 	stateMachine = new StateMachine();
 
@@ -74,6 +86,14 @@ export default class Player extends Actor {
 			new PlayerWalkState(this.services, this),
 		);
 		this.stateMachine.add(
+			PlayerStateName.Attack,
+			new PlayerAttackState(this.services, this),
+		);
+		this.stateMachine.add(
+			PlayerStateName.HeavyAttack,
+			new PlayerHeavyAttackState(this.services, this),
+		);
+		this.stateMachine.add(
 			PlayerStateName.Hurt,
 			new PlayerHurtState(this.services, this),
 		);
@@ -92,6 +112,7 @@ export default class Player extends Actor {
 	 */
 	update(dt) {
 		this.damageCooldown = Math.max(0, this.damageCooldown - dt);
+		this.heavyCooldown = Math.max(0, this.heavyCooldown - dt);
 		this.stateMachine.update(dt);
 	}
 
@@ -127,6 +148,50 @@ export default class Player extends Actor {
 	/** @returns {boolean} Whether health has reached zero. */
 	get isDead() {
 		return this.health === 0;
+	}
+
+	/** @returns {PlayerState} The active state, which answers for hitboxes. */
+	get state() {
+		return /** @type {PlayerState} */ (this.stateMachine.currentState);
+	}
+
+	/** @returns {boolean} Whether the heavy attack is off cooldown. */
+	get canHeavyAttack() {
+		return this.heavyCooldown === 0;
+	}
+
+	/** @returns {number} Heavy cooldown progress from 0 (just used) to 1 (ready), for the HUD. */
+	get heavyCooldownProgress() {
+		return 1 - this.heavyCooldown / this.attacks.heavyCooldown;
+	}
+
+	/**
+	 * Starts this class's heavy cooldown.
+	 * @returns {void}
+	 */
+	startHeavyCooldown() {
+		this.heavyCooldown = this.attacks.heavyCooldown;
+	}
+
+	/**
+	 * Returns the lane band an attack covers: `reach` pixels in front of the
+	 * body's center, and `laneTolerance` pixels above and below the feet.
+	 * Subclasses override this to reshape their own swings.
+	 *
+	 * @param {AttackDefinition} attack Attack being swung.
+	 * @returns {CollisionRectangle} Area that hits targets whose feet are inside it.
+	 */
+	getAttackHitbox(attack) {
+		const hurtbox = this.getHurtbox();
+		const centerX = hurtbox.x + hurtbox.width / 2;
+		const x = this.facing === Direction.Right ? centerX : centerX - attack.reach;
+
+		return {
+			x,
+			y: this.sortY - attack.laneTolerance,
+			width: attack.reach,
+			height: attack.laneTolerance * 2,
+		};
 	}
 
 	/**
