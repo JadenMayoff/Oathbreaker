@@ -6,6 +6,13 @@ import {
 	DAMAGE_COOLDOWN,
 	KNIGHT_MAX_HEALTH,
 	KNIGHT_SPEED,
+	BLOCK_STAMINA_COST_PER_DAMAGE,
+	KNIGHT_BLOCK_PUSHBACK,
+	KNIGHT_MAX_STAMINA,
+	STAMINA_BAR_HEIGHT,
+	STAMINA_BAR_WIDTH,
+	STAMINA_REGEN,
+	STAMINA_REGEN_DELAY,
 } from "@src/config/combat.js";
 import {
 	ATTACK_COST,
@@ -21,7 +28,7 @@ import {
 	MAX_HP_GAIN,
 	STARTING_FLASKS,
 } from "@src/config/upgrades.js";
-import { Direction, ImageName, PlayerStateName } from "@src/enums.js";
+import { Direction, ImageName, PlayerStateName, HitResult } from "@src/enums.js";
 import PlayerAttackState from "@src/states/player/PlayerAttackState.js";
 import PlayerDeathState from "@src/states/player/PlayerDeathState.js";
 import PlayerHeavyAttackState from "@src/states/player/PlayerHeavyAttackState.js";
@@ -30,6 +37,7 @@ import PlayerIdleState from "@src/states/player/PlayerIdleState.js";
 import PlayerState from "@src/states/player/PlayerState.js";
 import PlayerWalkState from "@src/states/player/PlayerWalkState.js";
 import Actor from "./Actor.js";
+
 
 /**
  * Shared movement, health, and sprite flipping for both playable knights.
@@ -89,6 +97,30 @@ export default class Player extends Actor {
 	/** @type {number} Seconds until K can be used again. 0 means ready. */
 	heavyCooldown = 0;
 
+	/** @type {number} Spent by blocking. Refills when not blocking. */
+	stamina = KNIGHT_MAX_STAMINA;
+
+	/** @type {number} */
+	maxStamina = KNIGHT_MAX_STAMINA;
+
+	/** @type {number} Seconds before stamina starts refilling. */
+	staminaRegenDelay = 0;
+
+	/** @type {number} Pixels a blocked hit slides this knight back. */
+	blockPushback = KNIGHT_BLOCK_PUSHBACK;
+
+	/** @type {string} */
+	blockImage = ImageName.KnightBlock;
+
+	/** @type {boolean} Set by the block state while the shield is up. */
+	isBlocking = false;
+
+	/** @type {number} Seconds until a new block press gets a parry window. */
+	parryLockout = 0;
+
+	/** @type {string} HitResult of the last hit, shown in the debug panel. */
+	lastHitResult = HitResult.None;
+
 	/** @type {StateMachine} */
 	stateMachine = new StateMachine();
 
@@ -137,7 +169,7 @@ export default class Player extends Actor {
 	}
 
 	/**
-	 * Updates the active state, the invulnerability timer, and a flask drink.
+	 * Updates the active state, the invulnerability timer, and a flask drink (heal).
 	 *
 	 * @param {number} dt Elapsed seconds.
 	 * @returns {void}
@@ -146,8 +178,77 @@ export default class Player extends Actor {
 		this.damageCooldown = Math.max(0, this.damageCooldown - dt);
 		this.heavyCooldown = Math.max(0, this.heavyCooldown - dt);
 		this.healFlash = Math.max(0, this.healFlash - dt);
+		this.parryLockout = Math.max(0, this.parryLockout - dt);
+		this.updateStamina(dt);
 		this.tryDrinkFlask();
 		this.stateMachine.update(dt);
+	}
+
+	/** Waits out the regen delay and then refills accordingly (not while shield is up)
+	 * 
+	 * @param {number} dt 
+	 */
+	updateStamina(dt) {
+		if(this.staminaRegenDelay > 0) {
+			this.staminaRegenDelay = Math.max(0, this.staminaRegenDelay - dt);
+			return;
+		}
+
+		if (!this.isBlocking) {
+			this.stamina = Math.min(
+				this.maxStamina,
+				this.stamina + STAMINA_REGEN * dt,
+			);
+		}
+	}
+
+	/**
+	 * Spends stamina when there is enough
+	 * @param {number} amount 
+	 * @returns {boolean} if the stamina was paid
+	 */
+	trySpendStamina(amount) {
+		if (this.stamina < amount) {
+			return false;
+		}
+
+		this.stamina -= amount;
+		this.staminaRegenDelay = STAMINA_REGEN_DELAY;
+		return true
+	}
+
+
+	/**
+	 * Returns what blocking a hit of this dmg costs
+	 * @param {number} damage 
+	 * @returns {number} stamina cost
+	 */
+	getBlockCost(damage) {
+		return damage * BLOCK_STAMINA_COST_PER_DAMAGE;
+	}
+
+	/** @returns {boolean} Whether L or Shift is held. */
+	isBlockHeld() {
+		const { input } = this.services;
+
+		return input.isKeyHeld(Input.KEYS.L) || input.isKeyHeld(Input.KEYS.SHIFT);
+	}
+
+	/** @returns {boolean} Whether there is any stamina to raise the shield with. */
+	get canBlock() {
+		return this.stamina > 0;
+	}
+	
+	/**
+	 * Returns if a hit comes from the side the knight faces (below/above count as from the front)
+	 * @param {Vector} sourcePosition 
+	 */
+	isFacingToward(sourcePosition) {
+		if (this.facing === Direction.Right) {
+			return sourcePosition.x >= this.position.x
+		}
+
+		return sourcePosition.x <= this.position.x;
 	}
 
 	/**
@@ -442,7 +543,31 @@ export default class Player extends Actor {
 
 		this.renderHealOutline(context);
 		this.stateMachine.render(context);
+		this.renderStaminaBar(context);
 	}
+
+	/**Draws thing bar under feat while stamina is not full, turns to ren when sheild cant be raised cause of stamina
+	 * 
+	 * @param {CanvasRenderingContext2D} context 
+	 */
+	renderStaminaBar(context) {
+		if (this.isDead || this.stamina >= this.maxStamina) {
+			return;
+		}
+
+		const hurtbox = this.getHurtbox();
+		const x = Math.round(hurtbox.x + (hurtbox.width - STAMINA_BAR_WIDTH) / 2);
+		const y = Math.round(this.sortY + 3);
+		const filled = Math.round(
+			(this.stamina / this.maxStamina) * STAMINA_BAR_WIDTH,
+		);
+
+		context.fillStyle = "rgba(0, 0, 0, 0.6)";
+		context.fillRect(x - 1, y - 1, STAMINA_BAR_WIDTH + 2, STAMINA_BAR_HEIGHT + 2);
+		context.fillStyle = this.canBlock ? "#e8c547" : "#c0392b";
+		context.fillRect(x, y, filled, STAMINA_BAR_HEIGHT);
+	}
+
 
 	/**
 	 * Draws a fading green ring on the current silhouette. The normal frame
