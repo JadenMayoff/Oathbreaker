@@ -102,6 +102,21 @@ export default class PlayerState extends State {
 	}
 
 	/**
+	 * Raises the shield while L or Shift is held and there is stamina.
+	 * Idle and Walk call this before attacking or moving.
+	 *
+	 * @returns {boolean} Whether the block started and the caller should stop.
+	 */
+	tryStartBlock() {
+		if (!this.player.isBlockHeld() || !this.player.canBlock) {
+			return false;
+		}
+
+		this.player.stateMachine.change(PlayerStateName.Block, {});
+		return true;
+	}
+
+	/**
 	 * Starts an attack for a pressed key. Idle and Walk call this before
 	 * moving. K is read even on cooldown so the press is not saved for later.
 	 *

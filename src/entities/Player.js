@@ -13,6 +13,8 @@ import {
 	STAMINA_BAR_WIDTH,
 	STAMINA_REGEN,
 	STAMINA_REGEN_DELAY,
+	BLOCK_INVULNERABILITY,
+	GUARD_BREAK_REGEN_DELAY,
 } from "@src/config/combat.js";
 import {
 	ATTACK_COST,
@@ -37,6 +39,7 @@ import PlayerIdleState from "@src/states/player/PlayerIdleState.js";
 import PlayerState from "@src/states/player/PlayerState.js";
 import PlayerWalkState from "@src/states/player/PlayerWalkState.js";
 import Actor from "./Actor.js";
+import PlayerBlockState from "@src/states/player/PlayerBlockState.js";
 
 
 /**
@@ -158,6 +161,10 @@ export default class Player extends Actor {
 			new PlayerHeavyAttackState(this.services, this),
 		);
 		this.stateMachine.add(
+			PlayerStateName.Block,
+			new PlayerBlockState(this.services, this),
+		);
+		this.stateMachine.add(
 			PlayerStateName.Hurt,
 			new PlayerHurtState(this.services, this),
 		);
@@ -253,20 +260,48 @@ export default class Player extends Actor {
 
 	/**
 	 * Applies damage once per cooldown. At zero health the death strip holds.
+	 * fresh press parries and staggers an attacker when raised shield is facing attacker
+	 * otherwise it blocks attack and uses stamina
 	 *
 	 * @param {number} amount Damage amount.
 	 * @param {Vector} sourcePosition Position the hit came from.
-	 * @returns {void}
+	 * @param {Enemy} [attacker] Enemy that swung, so parry can stagger it.
+	 * @returns {string} HitResult describing what happened.
 	 */
-	takeDamage(amount, sourcePosition) {
+	takeDamage(amount, sourcePosition, attacker) {
 		if (this.isDead || this.damageCooldown > 0) {
-			return;
+			return HitResult.None;
+		}
+
+		const state = this.state;
+		let result = HitResult.Hit;
+
+		if (state instanceof PlayerBlockState && this.isFacingToward(sourcePosition)) {
+			if (state.isInParryWindow) {
+				attacker?.stagger(this.position);
+				this.damageCooldown = BLOCK_INVULNERABILITY;
+				this.lastHitResult = HitResult.Parried;
+				return HitResult.Parried;
+			}
+
+			if (this.trySpendStamina(this.getBlockCost(amount))) {
+				state.pushAwayFrom(sourcePosition, this.blockPushback);
+				this.damageCooldown = BLOCK_INVULNERABILITY;
+				this.lastHitResult = HitResult.Blocked;
+				return HitResult.Blocked;
+			}
+
+			this.stamina = 0;
+			this.staminaRegenDelay = GUARD_BREAK_REGEN_DELAY;
+			result = HitResult.GuardBroken;
 		}
 
 		const nextHealth = Math.max(0, this.health - amount);
 
+		this.lastHitResult = result;
+
 		if (nextHealth === this.health) {
-			return;
+			return result;
 		}
 
 		this.health = nextHealth;
@@ -274,10 +309,11 @@ export default class Player extends Actor {
 
 		if (this.health === 0) {
 			this.stateMachine.change(PlayerStateName.Death, {});
-			return;
+			return result;
 		}
 
 		this.stateMachine.change(PlayerStateName.Hurt, { sourcePosition });
+		return result;
 	}
 
 	/**

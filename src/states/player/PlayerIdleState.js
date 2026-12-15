@@ -39,7 +39,7 @@ export default class PlayerIdleState extends PlayerState {
 	update(dt) {
 		super.update(dt);
 
-		if (this.tryStartAttack()) {
+		if (this.tryStartBlock() || this.tryStartAttack()) {
 			return;
 		}
 
