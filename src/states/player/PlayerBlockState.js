@@ -34,8 +34,8 @@ export default class PlayerBlockState extends PlayerState {
 	pushbackDirection = Direction.Left;
 
 	/**
-	 * @param {GameServices} game 
-	 * @param {Player} player 
+	 * @param {GameServices} game
+	 * @param {Player} player
 	 */
 	constructor(game, player) {
 		super(game, player);

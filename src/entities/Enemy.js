@@ -18,10 +18,10 @@ import EnemyAttackState from "@src/states/enemy/EnemyAttackState.js";
 import EnemyDeathState from "@src/states/enemy/EnemyDeathState.js";
 import EnemyHurtState from "@src/states/enemy/EnemyHurtState.js";
 import EnemyIdleState from "@src/states/enemy/EnemyIdleState.js";
+import EnemyStaggeredState from "@src/states/enemy/EnemyStaggeredState.js";
 import EnemyState from "@src/states/enemy/EnemyState.js";
 import EnemyWalkState from "@src/states/enemy/EnemyWalkState.js";
 import Actor from "./Actor.js";
-import EnemyStaggeredState from "@src/states/enemy/EnemyStaggeredState.js";
 
 /**
  * Shared health, lane walk, and hurt logic for arena enemies and the boss.
@@ -135,7 +135,6 @@ export default class Enemy extends Actor {
 		this.attackCooldown = Math.max(0, this.attackCooldown - dt);
 		this.stateMachine.update(dt);
 	}
-
 
 	/**
 	 * Applies damage and pushes the enemy away from the hit. At zero health

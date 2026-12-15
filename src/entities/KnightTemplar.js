@@ -3,10 +3,10 @@ import {
 	TEMPLAR_CLEAVE_BACK_REACH,
 } from "@src/config/attacks.js";
 import {
-	KNIGHT_TEMPLAR_MAX_HEALTH,
-	KNIGHT_TEMPLAR_SPEED,
 	KNIGHT_TEMPLAR_BLOCK_PUSHBACK,
-	KNIGHT_TEMPLAR_MAX_STAMINA
+	KNIGHT_TEMPLAR_MAX_HEALTH,
+	KNIGHT_TEMPLAR_MAX_STAMINA,
+	KNIGHT_TEMPLAR_SPEED,
 } from "@src/config/combat.js";
 import { Direction, ImageName } from "@src/enums.js";
 import Player from "./Player.js";

@@ -28,8 +28,8 @@ export default class EnemyStaggeredState extends EnemyState {
 	slideRemaining = 0;
 
 	/**
-	 * @param {GameServices} game 
-	 * @param {Enemy} enemy 
+	 * @param {GameServices} game
+	 * @param {Enemy} enemy
 	 */
 	constructor(game, enemy) {
 		super(game, enemy);

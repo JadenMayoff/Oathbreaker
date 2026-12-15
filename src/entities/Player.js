@@ -3,18 +3,18 @@ import StateMachine from "@lib/StateMachine.js";
 import { KNIGHT_ATTACKS } from "@src/config/attacks.js";
 import {
 	BLINK_INTERVAL,
-	DAMAGE_COOLDOWN,
-	KNIGHT_MAX_HEALTH,
-	KNIGHT_SPEED,
+	BLOCK_INVULNERABILITY,
 	BLOCK_STAMINA_COST_PER_DAMAGE,
+	DAMAGE_COOLDOWN,
+	GUARD_BREAK_REGEN_DELAY,
 	KNIGHT_BLOCK_PUSHBACK,
+	KNIGHT_MAX_HEALTH,
 	KNIGHT_MAX_STAMINA,
+	KNIGHT_SPEED,
 	STAMINA_BAR_HEIGHT,
 	STAMINA_BAR_WIDTH,
 	STAMINA_REGEN,
 	STAMINA_REGEN_DELAY,
-	BLOCK_INVULNERABILITY,
-	GUARD_BREAK_REGEN_DELAY,
 } from "@src/config/combat.js";
 import {
 	ATTACK_COST,
@@ -30,8 +30,14 @@ import {
 	MAX_HP_GAIN,
 	STARTING_FLASKS,
 } from "@src/config/upgrades.js";
-import { Direction, ImageName, PlayerStateName, HitResult } from "@src/enums.js";
+import {
+	Direction,
+	HitResult,
+	ImageName,
+	PlayerStateName,
+} from "@src/enums.js";
 import PlayerAttackState from "@src/states/player/PlayerAttackState.js";
+import PlayerBlockState from "@src/states/player/PlayerBlockState.js";
 import PlayerDeathState from "@src/states/player/PlayerDeathState.js";
 import PlayerHeavyAttackState from "@src/states/player/PlayerHeavyAttackState.js";
 import PlayerHurtState from "@src/states/player/PlayerHurtState.js";
@@ -39,8 +45,6 @@ import PlayerIdleState from "@src/states/player/PlayerIdleState.js";
 import PlayerState from "@src/states/player/PlayerState.js";
 import PlayerWalkState from "@src/states/player/PlayerWalkState.js";
 import Actor from "./Actor.js";
-import PlayerBlockState from "@src/states/player/PlayerBlockState.js";
-
 
 /**
  * Shared movement, health, and sprite flipping for both playable knights.
@@ -192,11 +196,11 @@ export default class Player extends Actor {
 	}
 
 	/** Waits out the regen delay and then refills accordingly (not while shield is up)
-	 * 
-	 * @param {number} dt 
+	 *
+	 * @param {number} dt
 	 */
 	updateStamina(dt) {
-		if(this.staminaRegenDelay > 0) {
+		if (this.staminaRegenDelay > 0) {
 			this.staminaRegenDelay = Math.max(0, this.staminaRegenDelay - dt);
 			return;
 		}
@@ -211,7 +215,7 @@ export default class Player extends Actor {
 
 	/**
 	 * Spends stamina when there is enough
-	 * @param {number} amount 
+	 * @param {number} amount
 	 * @returns {boolean} if the stamina was paid
 	 */
 	trySpendStamina(amount) {
@@ -221,13 +225,12 @@ export default class Player extends Actor {
 
 		this.stamina -= amount;
 		this.staminaRegenDelay = STAMINA_REGEN_DELAY;
-		return true
+		return true;
 	}
-
 
 	/**
 	 * Returns what blocking a hit of this dmg costs
-	 * @param {number} damage 
+	 * @param {number} damage
 	 * @returns {number} stamina cost
 	 */
 	getBlockCost(damage) {
@@ -245,14 +248,14 @@ export default class Player extends Actor {
 	get canBlock() {
 		return this.stamina > 0;
 	}
-	
+
 	/**
 	 * Returns if a hit comes from the side the knight faces (below/above count as from the front)
-	 * @param {Vector} sourcePosition 
+	 * @param {Vector} sourcePosition
 	 */
 	isFacingToward(sourcePosition) {
 		if (this.facing === Direction.Right) {
-			return sourcePosition.x >= this.position.x
+			return sourcePosition.x >= this.position.x;
 		}
 
 		return sourcePosition.x <= this.position.x;
@@ -276,7 +279,10 @@ export default class Player extends Actor {
 		const state = this.state;
 		let result = HitResult.Hit;
 
-		if (state instanceof PlayerBlockState && this.isFacingToward(sourcePosition)) {
+		if (
+			state instanceof PlayerBlockState &&
+			this.isFacingToward(sourcePosition)
+		) {
 			if (state.isInParryWindow) {
 				attacker?.stagger(this.position);
 				this.damageCooldown = BLOCK_INVULNERABILITY;
@@ -583,8 +589,8 @@ export default class Player extends Actor {
 	}
 
 	/**Draws thing bar under feat while stamina is not full, turns to ren when sheild cant be raised cause of stamina
-	 * 
-	 * @param {CanvasRenderingContext2D} context 
+	 *
+	 * @param {CanvasRenderingContext2D} context
 	 */
 	renderStaminaBar(context) {
 		if (this.isDead || this.stamina >= this.maxStamina) {
@@ -599,11 +605,15 @@ export default class Player extends Actor {
 		);
 
 		context.fillStyle = "rgba(0, 0, 0, 0.6)";
-		context.fillRect(x - 1, y - 1, STAMINA_BAR_WIDTH + 2, STAMINA_BAR_HEIGHT + 2);
+		context.fillRect(
+			x - 1,
+			y - 1,
+			STAMINA_BAR_WIDTH + 2,
+			STAMINA_BAR_HEIGHT + 2,
+		);
 		context.fillStyle = this.canBlock ? "#e8c547" : "#c0392b";
 		context.fillRect(x, y, filled, STAMINA_BAR_HEIGHT);
 	}
-
 
 	/**
 	 * Draws a fading green ring on the current silhouette. The normal frame

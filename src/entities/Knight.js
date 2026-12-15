@@ -1,5 +1,10 @@
 import { KNIGHT_ATTACKS } from "@src/config/attacks.js";
-import { KNIGHT_MAX_HEALTH, KNIGHT_SPEED, KNIGHT_BLOCK_PUSHBACK, KNIGHT_MAX_STAMINA } from "@src/config/combat.js";
+import {
+	KNIGHT_BLOCK_PUSHBACK,
+	KNIGHT_MAX_HEALTH,
+	KNIGHT_MAX_STAMINA,
+	KNIGHT_SPEED,
+} from "@src/config/combat.js";
 import { ImageName } from "@src/enums.js";
 import Player from "./Player.js";
 

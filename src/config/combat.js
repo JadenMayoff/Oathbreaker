@@ -42,7 +42,7 @@ export const GUARD_BREAK_REGEN_DELAY = 1.6;
 export const BLOCK_STAMINA_COST_PER_DAMAGE = 30;
 
 /** Seconds after pressing block that a hit counts as a parry. */
-export const PARRY_WINDOW = 0.2; //might change depending on difficulty 
+export const PARRY_WINDOW = 0.2; //might change depending on difficulty
 
 /** Seconds after releasing block before a new press gets a parry window again. */
 export const PARRY_LOCKOUT = 0.35;
@@ -71,8 +71,6 @@ export const STAGGER_DAMAGE_MULTIPLIER = 2;
 /** Size of the stamina bar drawn under the knight. */
 export const STAMINA_BAR_WIDTH = 30;
 export const STAMINA_BAR_HEIGHT = 3;
-
-
 
 export const GREATSWORD_SKELETON_MAX_HEALTH = 4;
 export const GREATSWORD_SKELETON_SPEED = 60;

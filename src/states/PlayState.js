@@ -120,8 +120,7 @@ export default class PlayState extends State {
 			heavyCooldown: () =>
 				`${player.heavyCooldown.toFixed(2)} / ${player.effectiveHeavyCooldown.toFixed(2)}`,
 			facing: () => player.facing,
-			stamina: () =>
-				`${Math.round(player.stamina)} / ${player.maxStamina}`,
+			stamina: () => `${Math.round(player.stamina)} / ${player.maxStamina}`,
 			lastHit: () => player.lastHitResult,
 		});
 	}
