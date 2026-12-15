@@ -1,5 +1,10 @@
 import { KNIGHT_ATTACKS } from "@src/config/attacks.js";
-import { KNIGHT_MAX_HEALTH, KNIGHT_SPEED } from "@src/config/combat.js";
+import {
+	KNIGHT_BLOCK_PUSHBACK,
+	KNIGHT_MAX_HEALTH,
+	KNIGHT_MAX_STAMINA,
+	KNIGHT_SPEED,
+} from "@src/config/combat.js";
 import { ImageName } from "@src/enums.js";
 import Player from "./Player.js";
 
@@ -20,6 +25,10 @@ export default class Knight extends Player {
 		this.hurtImage = ImageName.KnightHurt;
 		this.deathImage = ImageName.KnightDeath;
 		this.attacks = KNIGHT_ATTACKS;
+		this.maxStamina = KNIGHT_MAX_STAMINA;
+		this.stamina = this.maxStamina;
+		this.blockPushback = KNIGHT_BLOCK_PUSHBACK;
+		this.blockImage = ImageName.KnightBlock;
 		this.createStateMachine();
 	}
 }

@@ -30,6 +30,7 @@ export const PlayerStateName = {
 	HeavyAttack: "heavy-attack",
 	Hurt: "hurt",
 	Death: "death",
+	Block: "block",
 };
 
 export const EnemyStateName = {
@@ -38,6 +39,7 @@ export const EnemyStateName = {
 	Attack: "attack",
 	Hurt: "hurt",
 	Death: "death",
+	Staggered: "staggered",
 };
 
 export const ImageName = {
@@ -73,6 +75,8 @@ export const ImageName = {
 	Soul: "soul",
 	Shop: "shop",
 	Arena: "arena",
+	KnightBlock: "knight-block",
+	KnightTemplarBlock: "knight-templar-block",
 };
 
 /** Rows in the soul shrine, in menu order. */
@@ -81,6 +85,14 @@ export const UpgradeName = {
 	Attack: "attack",
 	HeavyCooldown: "heavy-cooldown",
 	Flask: "flask",
+};
+
+export const HitResult = {
+	None: "none",
+	Hit: "hit",
+	Blocked: "blocked",
+	Parried: "parried",
+	GuardBroken: "guard-broken",
 };
 
 export const SoundName = {};

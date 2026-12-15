@@ -3,9 +3,18 @@ import StateMachine from "@lib/StateMachine.js";
 import { KNIGHT_ATTACKS } from "@src/config/attacks.js";
 import {
 	BLINK_INTERVAL,
+	BLOCK_INVULNERABILITY,
+	BLOCK_STAMINA_COST_PER_DAMAGE,
 	DAMAGE_COOLDOWN,
+	GUARD_BREAK_REGEN_DELAY,
+	KNIGHT_BLOCK_PUSHBACK,
 	KNIGHT_MAX_HEALTH,
+	KNIGHT_MAX_STAMINA,
 	KNIGHT_SPEED,
+	STAMINA_BAR_HEIGHT,
+	STAMINA_BAR_WIDTH,
+	STAMINA_REGEN,
+	STAMINA_REGEN_DELAY,
 } from "@src/config/combat.js";
 import {
 	ATTACK_COST,
@@ -21,8 +30,14 @@ import {
 	MAX_HP_GAIN,
 	STARTING_FLASKS,
 } from "@src/config/upgrades.js";
-import { Direction, ImageName, PlayerStateName } from "@src/enums.js";
+import {
+	Direction,
+	HitResult,
+	ImageName,
+	PlayerStateName,
+} from "@src/enums.js";
 import PlayerAttackState from "@src/states/player/PlayerAttackState.js";
+import PlayerBlockState from "@src/states/player/PlayerBlockState.js";
 import PlayerDeathState from "@src/states/player/PlayerDeathState.js";
 import PlayerHeavyAttackState from "@src/states/player/PlayerHeavyAttackState.js";
 import PlayerHurtState from "@src/states/player/PlayerHurtState.js";
@@ -89,6 +104,30 @@ export default class Player extends Actor {
 	/** @type {number} Seconds until K can be used again. 0 means ready. */
 	heavyCooldown = 0;
 
+	/** @type {number} Spent by blocking. Refills when not blocking. */
+	stamina = KNIGHT_MAX_STAMINA;
+
+	/** @type {number} */
+	maxStamina = KNIGHT_MAX_STAMINA;
+
+	/** @type {number} Seconds before stamina starts refilling. */
+	staminaRegenDelay = 0;
+
+	/** @type {number} Pixels a blocked hit slides this knight back. */
+	blockPushback = KNIGHT_BLOCK_PUSHBACK;
+
+	/** @type {string} */
+	blockImage = ImageName.KnightBlock;
+
+	/** @type {boolean} Set by the block state while the shield is up. */
+	isBlocking = false;
+
+	/** @type {number} Seconds until a new block press gets a parry window. */
+	parryLockout = 0;
+
+	/** @type {string} HitResult of the last hit, shown in the debug panel. */
+	lastHitResult = HitResult.None;
+
 	/** @type {StateMachine} */
 	stateMachine = new StateMachine();
 
@@ -126,6 +165,10 @@ export default class Player extends Actor {
 			new PlayerHeavyAttackState(this.services, this),
 		);
 		this.stateMachine.add(
+			PlayerStateName.Block,
+			new PlayerBlockState(this.services, this),
+		);
+		this.stateMachine.add(
 			PlayerStateName.Hurt,
 			new PlayerHurtState(this.services, this),
 		);
@@ -137,7 +180,7 @@ export default class Player extends Actor {
 	}
 
 	/**
-	 * Updates the active state, the invulnerability timer, and a flask drink.
+	 * Updates the active state, the invulnerability timer, and a flask drink (heal).
 	 *
 	 * @param {number} dt Elapsed seconds.
 	 * @returns {void}
@@ -146,26 +189,125 @@ export default class Player extends Actor {
 		this.damageCooldown = Math.max(0, this.damageCooldown - dt);
 		this.heavyCooldown = Math.max(0, this.heavyCooldown - dt);
 		this.healFlash = Math.max(0, this.healFlash - dt);
+		this.parryLockout = Math.max(0, this.parryLockout - dt);
+		this.updateStamina(dt);
 		this.tryDrinkFlask();
 		this.stateMachine.update(dt);
 	}
 
+	/** Waits out the regen delay and then refills accordingly (not while shield is up)
+	 *
+	 * @param {number} dt
+	 */
+	updateStamina(dt) {
+		if (this.staminaRegenDelay > 0) {
+			this.staminaRegenDelay = Math.max(0, this.staminaRegenDelay - dt);
+			return;
+		}
+
+		if (!this.isBlocking) {
+			this.stamina = Math.min(
+				this.maxStamina,
+				this.stamina + STAMINA_REGEN * dt,
+			);
+		}
+	}
+
+	/**
+	 * Spends stamina when there is enough
+	 * @param {number} amount
+	 * @returns {boolean} if the stamina was paid
+	 */
+	trySpendStamina(amount) {
+		if (this.stamina < amount) {
+			return false;
+		}
+
+		this.stamina -= amount;
+		this.staminaRegenDelay = STAMINA_REGEN_DELAY;
+		return true;
+	}
+
+	/**
+	 * Returns what blocking a hit of this dmg costs
+	 * @param {number} damage
+	 * @returns {number} stamina cost
+	 */
+	getBlockCost(damage) {
+		return damage * BLOCK_STAMINA_COST_PER_DAMAGE;
+	}
+
+	/** @returns {boolean} Whether L or Shift is held. */
+	isBlockHeld() {
+		const { input } = this.services;
+
+		return input.isKeyHeld(Input.KEYS.L) || input.isKeyHeld(Input.KEYS.SHIFT);
+	}
+
+	/** @returns {boolean} Whether there is any stamina to raise the shield with. */
+	get canBlock() {
+		return this.stamina > 0;
+	}
+
+	/**
+	 * Returns if a hit comes from the side the knight faces (below/above count as from the front)
+	 * @param {Vector} sourcePosition
+	 */
+	isFacingToward(sourcePosition) {
+		if (this.facing === Direction.Right) {
+			return sourcePosition.x >= this.position.x;
+		}
+
+		return sourcePosition.x <= this.position.x;
+	}
+
 	/**
 	 * Applies damage once per cooldown. At zero health the death strip holds.
+	 * fresh press parries and staggers an attacker when raised shield is facing attacker
+	 * otherwise it blocks attack and uses stamina
 	 *
 	 * @param {number} amount Damage amount.
 	 * @param {Vector} sourcePosition Position the hit came from.
-	 * @returns {void}
+	 * @param {Enemy} [attacker] Enemy that swung, so parry can stagger it.
+	 * @returns {string} HitResult describing what happened.
 	 */
-	takeDamage(amount, sourcePosition) {
+	takeDamage(amount, sourcePosition, attacker) {
 		if (this.isDead || this.damageCooldown > 0) {
-			return;
+			return HitResult.None;
+		}
+
+		const state = this.state;
+		let result = HitResult.Hit;
+
+		if (
+			state instanceof PlayerBlockState &&
+			this.isFacingToward(sourcePosition)
+		) {
+			if (state.isInParryWindow) {
+				attacker?.stagger(this.position);
+				this.damageCooldown = BLOCK_INVULNERABILITY;
+				this.lastHitResult = HitResult.Parried;
+				return HitResult.Parried;
+			}
+
+			if (this.trySpendStamina(this.getBlockCost(amount))) {
+				state.pushAwayFrom(sourcePosition, this.blockPushback);
+				this.damageCooldown = BLOCK_INVULNERABILITY;
+				this.lastHitResult = HitResult.Blocked;
+				return HitResult.Blocked;
+			}
+
+			this.stamina = 0;
+			this.staminaRegenDelay = GUARD_BREAK_REGEN_DELAY;
+			result = HitResult.GuardBroken;
 		}
 
 		const nextHealth = Math.max(0, this.health - amount);
 
+		this.lastHitResult = result;
+
 		if (nextHealth === this.health) {
-			return;
+			return result;
 		}
 
 		this.health = nextHealth;
@@ -173,10 +315,11 @@ export default class Player extends Actor {
 
 		if (this.health === 0) {
 			this.stateMachine.change(PlayerStateName.Death, {});
-			return;
+			return result;
 		}
 
 		this.stateMachine.change(PlayerStateName.Hurt, { sourcePosition });
+		return result;
 	}
 
 	/**
@@ -442,6 +585,34 @@ export default class Player extends Actor {
 
 		this.renderHealOutline(context);
 		this.stateMachine.render(context);
+		this.renderStaminaBar(context);
+	}
+
+	/**Draws thing bar under feat while stamina is not full, turns to ren when sheild cant be raised cause of stamina
+	 *
+	 * @param {CanvasRenderingContext2D} context
+	 */
+	renderStaminaBar(context) {
+		if (this.isDead || this.stamina >= this.maxStamina) {
+			return;
+		}
+
+		const hurtbox = this.getHurtbox();
+		const x = Math.round(hurtbox.x + (hurtbox.width - STAMINA_BAR_WIDTH) / 2);
+		const y = Math.round(this.sortY + 3);
+		const filled = Math.round(
+			(this.stamina / this.maxStamina) * STAMINA_BAR_WIDTH,
+		);
+
+		context.fillStyle = "rgba(0, 0, 0, 0.6)";
+		context.fillRect(
+			x - 1,
+			y - 1,
+			STAMINA_BAR_WIDTH + 2,
+			STAMINA_BAR_HEIGHT + 2,
+		);
+		context.fillStyle = this.canBlock ? "#e8c547" : "#c0392b";
+		context.fillRect(x, y, filled, STAMINA_BAR_HEIGHT);
 	}
 
 	/**

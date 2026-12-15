@@ -232,6 +232,18 @@ export const imageDefinitions = [
 	),
 	image(ImageName.Shop, "./assets/shop.png", 1024, 819),
 	image(ImageName.Arena, "./assets/arena.png", 1024, 576),
+	image(
+		ImageName.KnightBlock,
+		stripPath(PACK_01, "Knight", "Knight_Block.png"),
+		400,
+		100,
+	),
+	image(
+		ImageName.KnightTemplarBlock,
+		stripPath(PACK_01, "Knight Templar", "Knight Templar_Block.png"),
+		400,
+		100,
+	),
 ];
 
 /**
