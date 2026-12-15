@@ -5,6 +5,8 @@ import {
 import {
 	KNIGHT_TEMPLAR_MAX_HEALTH,
 	KNIGHT_TEMPLAR_SPEED,
+	KNIGHT_TEMPLAR_BLOCK_PUSHBACK,
+	KNIGHT_TEMPLAR_MAX_STAMINA
 } from "@src/config/combat.js";
 import { Direction, ImageName } from "@src/enums.js";
 import Player from "./Player.js";
@@ -26,6 +28,10 @@ export default class KnightTemplar extends Player {
 		this.hurtImage = ImageName.KnightTemplarHurt;
 		this.deathImage = ImageName.KnightTemplarDeath;
 		this.attacks = KNIGHT_TEMPLAR_ATTACKS;
+		this.maxStamina = KNIGHT_TEMPLAR_MAX_STAMINA;
+		this.stamina = this.maxStamina;
+		this.blockPushback = KNIGHT_TEMPLAR_BLOCK_PUSHBACK;
+		this.blockImage = ImageName.KnightTemplarBlock;
 		this.createStateMachine();
 	}
 

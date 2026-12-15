@@ -11,6 +11,7 @@ import {
 	HURTBOX_WIDTH,
 	KNOCKBACK_DISTANCE,
 	LANE_ALIGN_DISTANCE,
+	STAGGER_DAMAGE_MULTIPLIER,
 } from "@src/config/combat.js";
 import { Direction, EnemyStateName, ImageName } from "@src/enums.js";
 import EnemyAttackState from "@src/states/enemy/EnemyAttackState.js";
@@ -20,6 +21,7 @@ import EnemyIdleState from "@src/states/enemy/EnemyIdleState.js";
 import EnemyState from "@src/states/enemy/EnemyState.js";
 import EnemyWalkState from "@src/states/enemy/EnemyWalkState.js";
 import Actor from "./Actor.js";
+import EnemyStaggeredState from "@src/states/enemy/EnemyStaggeredState.js";
 
 /**
  * Shared health, lane walk, and hurt logic for arena enemies and the boss.
@@ -112,6 +114,10 @@ export default class Enemy extends Actor {
 			new EnemyHurtState(this.services, this),
 		);
 		this.stateMachine.add(
+			EnemyStateName.Staggered,
+			new EnemyStaggeredState(this.services, this),
+		);
+		this.stateMachine.add(
 			EnemyStateName.Death,
 			new EnemyDeathState(this.services, this),
 		);
@@ -130,25 +136,10 @@ export default class Enemy extends Actor {
 		this.stateMachine.update(dt);
 	}
 
-	/**
-	 * Returns left or right toward the player, or undefined when already lined up.
-	 * Vertical distance is ignored, so enemies stay on their spawn row.
-	 *
-	 * @returns {Facing | undefined} Horizontal direction toward the player.
-	 */
-	getLaneDirection() {
-		const dx = this.player.position.x - this.position.x;
-
-		if (Math.abs(dx) <= LANE_ALIGN_DISTANCE) {
-			return undefined;
-		}
-
-		return dx < 0 ? Direction.Left : Direction.Right;
-	}
 
 	/**
 	 * Applies damage and pushes the enemy away from the hit. At zero health
-	 * the death strip holds.
+	 * the death strip holds. Staggered enemy takes more danage
 	 *
 	 * @param {number} amount Damage amount.
 	 * @param {Vector} sourcePosition Position the hit came from.
@@ -160,7 +151,9 @@ export default class Enemy extends Actor {
 			return;
 		}
 
-		const nextHealth = Math.max(0, this.health - amount);
+		const isStaggered = this.state instanceof EnemyStaggeredState;
+		const damage = isStaggered ? amount * STAGGER_DAMAGE_MULTIPLIER : amount;
+		const nextHealth = Math.max(0, this.health - damage);
 
 		if (nextHealth === this.health) {
 			return;
@@ -174,10 +167,27 @@ export default class Enemy extends Actor {
 			return;
 		}
 
+		if (isStaggered) {
+			return;
+		}
+
 		this.stateMachine.change(EnemyStateName.Hurt, {
 			sourcePosition,
 			knockback,
 		});
+	}
+
+	/**
+	 * Interrupts whatever the enemy is doing and leaves it open after a parry.
+	 * @param {Vector} sourcePosition Position of the knight that parried.
+	 * @returns {void}
+	 */
+	stagger(sourcePosition) {
+		if (this.isDead) {
+			return;
+		}
+
+		this.stateMachine.change(EnemyStateName.Staggered, { sourcePosition });
 	}
 
 	/** @returns {boolean} Whether health has reached zero. */
