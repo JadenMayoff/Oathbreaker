@@ -978,8 +978,9 @@ export default class PlayState extends State {
 	}
 
 	/**
-	 * Draws the golem's health bar above "Boss Battle" and the current phase.
-	 * The bar fills from health over max health. Pips would not fit at 60 HP.
+	 * Draws the golem's health bar above "Boss Battle" and the current phase,
+	 * with a note that only heavy attacks work. The bar fills from health
+	 * over max health. Pips would not fit at 60 HP.
 	 *
 	 * @param {CanvasRenderingContext2D} context Rendering context.
 	 * @param {number} x Center of the status line.
@@ -1013,6 +1014,10 @@ export default class PlayState extends State {
 			context.fillRect(barX, barY, fill, 2);
 		}
 
+		drawText(context, "Heavy attacks only", x, barY - 6, {
+			size: 12,
+			colour: Colour.Gold,
+		});
 		drawText(context, `Boss Battle   Phase ${boss.phase}`, x, y, style);
 	}
 
