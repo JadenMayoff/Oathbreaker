@@ -6,6 +6,7 @@ import {
 	HURTBOX_OFFSET_Y,
 	HURTBOX_WIDTH,
 } from "@src/config/combat.js";
+import { HIT_FLASH_DURATION } from "@src/config/juice.js";
 import { stepUntilBlocked } from "@src/directions.js";
 import { Direction } from "@src/enums.js";
 
@@ -27,6 +28,9 @@ export default class Actor {
 
 	/** @type {Solid[]} Obstacles this body cannot overlap, such as the shop. */
 	solids = [];
+
+	/** @type {number} Seconds left of the white hit flash. */
+	hitFlash = 0;
 
 	/**
 	 * @param {number} x Initial horizontal position of the frame.
@@ -171,19 +175,34 @@ export default class Actor {
 		return true;
 	}
 
+	/** Starts the white hit flash.
+	 * @returns {void}
+	 */
+	flash() {
+		this.hitFlash = HIT_FLASH_DURATION;
+	}
+
+	/** Counts the hit flash down.
+	 * @param {number} dt Elapsed seconds
+	 * @returns {void}
+	 */
+	updateHitFlash(dt) {
+		this.hitFlash = Math.max(0, this.hitFlash - dt);
+	}
+
 	/**
 	 * Draws this actor. Subclasses draw their current state.
 	 *
-	 * @param {CanvasRenderingContext2D} _context Rendering context.
+	 * @param {CanvasRenderingContext2D} _context Rendering context
 	 * @returns {void}
 	 */
 	render(_context) {}
 
 	/**
 	 * Draws one frame. Left facing flips the right-facing strip.
-	 *
-	 * @param {CanvasRenderingContext2D} context Rendering context.
-	 * @param {ActorFrame} frame Frame to draw.
+	 * Fresh hit draws frame from white
+	 * @param {CanvasRenderingContext2D} context Rendering context
+	 * @param {ActorFrame} frame Frame to draw
 	 * @returns {void}
 	 */
 	renderFrame(context, frame) {
@@ -191,6 +210,10 @@ export default class Actor {
 		const y = Math.round(this.position.y);
 
 		context.save();
+
+		if (this.hitFlash > 0) {
+			context.filter = "brightness(0) invert(1)";
+		}
 
 		if (frame.isMirrored) {
 			context.translate(x + frame.sprite.width, y);

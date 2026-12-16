@@ -20,7 +20,7 @@ export default class InstructionsState extends State {
 	}
 
 	/**
-	 * @param {CanvasRenderingContext2D} context Rendering context.
+	 * @param {CanvasRenderingContext2D} context Rendering context
 	 * @returns {void}
 	 */
 	render(context) {
