@@ -28,10 +28,32 @@ import DemonBoss from "@src/entities/DemonBoss.js";
 import GreatswordSkeleton from "@src/entities/GreatswordSkeleton.js";
 import Knight from "@src/entities/Knight.js";
 import KnightTemplar from "@src/entities/KnightTemplar.js";
-import { CharacterName, Direction, ImageName, StateName } from "@src/enums.js";
+import {
+	CharacterName,
+	Direction,
+	HitResult,
+	ImageName,
+	StateName,
+} from "@src/enums.js";
+
 import SoulDrop from "@src/objects/SoulDrop.js";
 import SoulShrine from "@src/objects/SoulShrine.js";
 import UpgradeShopState from "@src/states/UpgradeShopState.js";
+import {
+	BLOCK_SHAKE,
+	BLOCK_SPARKS,
+	GUARD_BREAK_SHAKE,
+	HEAVY_HIT_SHAKE,
+	HEAVY_HIT_SPARKS,
+	HEAVY_HIT_STOP,
+	LIGHT_HIT_SPARKS,
+	PARRY_HIT_STOP,
+	PARRY_SHAKE,
+	PARRY_SPARKS,
+	PLAYER_HURT_SHAKE,
+	PLAYER_HURT_SPARKS,
+} from "@src/config/juice.js";
+import { getImpactPoint, spawnSparks } from "@src/objects/ImpactSparks.js";
 
 /**
  * Builds the knight chosen on the select screen.
@@ -69,8 +91,11 @@ export default class PlayState extends State {
 	/** @type {UpgradeShopState | undefined} */
 	shop;
 
-	/** @type {number} Seconds since the round was won or lost. */
+	/** @type {number} Seconds since the round was won or lost */
 	roundEndTimer = 0;
+
+	/** @type {number} Seconds left of the impact freeze */
+	hitStop = 0;
 
 	/**
 	 * Spawns the chosen knight and the lane cast, and lists debug values
@@ -82,6 +107,7 @@ export default class PlayState extends State {
 		super.enter(props);
 
 		this.roundEndTimer = 0;
+		this.hitStop = 0;
 		this.souls = [];
 		this.shop = undefined;
 		this.shrine = new SoulShrine(this.game, SHRINE_X, SHRINE_Y);
@@ -155,6 +181,11 @@ export default class PlayState extends State {
 			}
 		}
 
+		if (this.hitStop > 0) {
+			this.hitStop = Math.max(0, this.hitStop - dt);
+			return;
+		}
+
 		if (input.isKeyPressed(DEBUG_HURT_KEY)) {
 			const sourceX =
 				player.facing === Direction.Left
@@ -183,9 +214,10 @@ export default class PlayState extends State {
 	}
 
 	/**
-	 * Damages every enemy whose feet are inside the knight's live lane band.
+	 * Damages every enemy whose feet are inside the knight's live lane band
 	 * The band's height is the attack's Y-lane tolerance, so one AABB test
-	 * checks both horizontal reach and lane alignment.
+	 * checks both horizontal reach and lane alignment
+	 * landed hits spark and heavy hits shake screen and freeze for a sec
 	 *
 	 * @param {Player} player Knight whose swing is checked.
 	 * @returns {void}
@@ -199,6 +231,8 @@ export default class PlayState extends State {
 			return;
 		}
 
+		const isHeavy = attack === player.attacks.heavy;
+
 		for (const enemy of this.enemies) {
 			if (
 				enemy.isDead ||
@@ -208,14 +242,31 @@ export default class PlayState extends State {
 				continue;
 			}
 
-			enemy.takeDamage(
+			const didHit = enemy.takeDamage(
 				player.getAttackDamage(attack),
 				player.position,
 				attack.knockback,
 			);
+
 			state.confirmHit(enemy);
+
+			if (!didHit) {
+				continue;
+			}
+
+			this.burst(
+				enemy,
+				player.position,
+				isHeavy ? HEAVY_HIT_SPARKS : LIGHT_HIT_SPARKS,
+			);
+
+			if (isHeavy) {
+				this.shake(HEAVY_HIT_SHAKE);
+				this.hitStop = HEAVY_HIT_STOP;
+			}
 		}
 	}
+
 
 	/**
 	 * Damages the knight when its feet are inside a live enemy lane band.
@@ -244,13 +295,74 @@ export default class PlayState extends State {
 				continue;
 			}
 
-			player.takeDamage(attack.damage, enemy.position, enemy);
+			const result = player.takeDamage(attack.damage, enemy.position, enemy);
+
 			state.confirmHit();
+			this.playHitFeedback(result, player, enemy, attack);
 		}
 	}
 
+	/** Sparks, shakes and freezes 
+	 * 
+	 * @param {string} result 
+	 * @param {Player} player 
+	 * @param {Enemy} enemy 
+	 * @param {AttackDefinition} attack 
+	 */
+	playHitFeedback(result, player, enemy, attack) {
+		switch (result) {
+			case HitResult.Parried:
+				this.burst(player, enemy.position, PARRY_SPARKS);
+				this.shake(PARRY_SHAKE);
+				this.hitStop = PARRY_HIT_STOP;
+				break;
+			case HitResult.Blocked:
+				this.burst(player, enemy.position, BLOCK_SPARKS, true);
+				this.shake(BLOCK_SHAKE);
+				break;
+			case HitResult.GuardBroken:
+				this.burst(player, enemy.position, BLOCK_SPARKS, true);
+				this.burst(player, enemy.position, PLAYER_HURT_SPARKS);
+				this.shake(GUARD_BREAK_SHAKE);
+				break;
+			case HitResult.Hit:
+				this.burst(player, enemy.position, PLAYER_HURT_SPARKS);
+				this.shake(PLAYER_HURT_SHAKE, attack.damage);
+				break;
+			default:
+				break;
+		}
+	}
+
+	/** Sparks from where hit landed
+	 * 
+	 * @param {Actor} target 
+	 * @param {Vector} sourcePosition 
+	 * @param {SparkStyle} style 
+	 * @param {boolean} isBounce 
+	 */
+	burst(target, sourcePosition, style, isBounce = false) {
+		const awayFromAttacker = sourcePosition.x < target.position.x ? 1 : -1;
+
+		spawnSparks(
+			this.game.particles,
+			getImpactPoint(target, sourcePosition),
+			style,
+			isBounce ? -awayFromAttacker : awayFromAttacker,
+		);
+	}
+
+	/** Starts screen shake
+	 * 
+	 * @param {ShakePreset} preset 
+	 * @param {number} scale 
+	 */
+	shake(preset, scale = 1) {
+		this.game.screenShake.start(preset.duration, preset.magnitude * scale);
+	}
+
 	/**
-	 * Spawns one soul the first time an enemy is dead.
+	 * Spawns one soul the first time an enemy is dead
 	 *
 	 * @returns {void}
 	 */
@@ -394,6 +506,8 @@ export default class PlayState extends State {
 			return;
 		}
 
+		context.save();
+		this.game.screenShake.apply(context);
 		this.renderBackground(context);
 
 		/** @type {Array<Actor | SoulShrine>} */
@@ -426,6 +540,7 @@ export default class PlayState extends State {
 			this.renderDebug(context, actors, player);
 		}
 
+		context.restore();
 		context.font = "12px sans-serif";
 		context.textAlign = "left";
 		context.fillStyle = "white";
