@@ -119,13 +119,14 @@ export default class PlayerState extends State {
 	/**
 	 * Starts an attack for a pressed key. Idle and Walk call this before
 	 * moving. K is read even on cooldown so the press is not saved for later.
+	 * J does nothing during the golem fight.
 	 *
 	 * @returns {boolean} Whether an attack started and the caller should stop.
 	 */
 	tryStartAttack() {
 		const { input } = this.game;
 
-		if (input.isKeyPressed(Input.KEYS.J)) {
+		if (!this.player.heavyOnly && input.isKeyPressed(Input.KEYS.J)) {
 			this.player.stateMachine.change(PlayerStateName.Attack, {
 				comboStep: 0,
 			});

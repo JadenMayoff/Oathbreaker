@@ -76,6 +76,12 @@ export const DEMON_BOSS_ADD_INTERVAL = 4;
 /** Living adds from waves 4 and 5 that can be on the field at once. */
 export const DEMON_BOSS_ADD_CAP = 3;
 
+/** Health the knight has for the golem fight. Shop bonuses are set aside. */
+export const BOSS_PLAYER_HEALTH = 8;
+
+/** Flasks the knight has for the golem fight. */
+export const BOSS_PLAYER_FLASKS = 5;
+
 export const DEBUG_HIT_DAMAGE = 1;
 export const DAMAGE_COOLDOWN = 0.45;
 export const ENEMY_DAMAGE_COOLDOWN = 0.1;

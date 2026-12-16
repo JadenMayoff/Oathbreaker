@@ -131,6 +131,7 @@ export default class PlayerAttackState extends PlayerState {
 		this.updateLunge(attack, frame, dt);
 
 		if (
+			!this.player.heavyOnly &&
 			this.canQueueCombo() &&
 			frame >= attack.activeWindows[0][0] &&
 			this.game.input.isKeyPressed(Input.KEYS.J)
@@ -138,7 +139,11 @@ export default class PlayerAttackState extends PlayerState {
 			this.isComboQueued = true;
 		}
 
-		if (this.isComboQueued && frame > lastActiveFrame(attack)) {
+		if (
+			!this.player.heavyOnly &&
+			this.isComboQueued &&
+			frame > lastActiveFrame(attack)
+		) {
 			this.player.stateMachine.change(PlayerStateName.Attack, {
 				comboStep: this.comboStep + 1,
 			});

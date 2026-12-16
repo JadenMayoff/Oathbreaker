@@ -443,6 +443,8 @@ export default class PlayState extends State {
 			throw new Error("The boss fight cannot start.");
 		}
 
+		player.enterBossLoadout();
+
 		const boss = new DemonBoss(
 			this.game,
 			player,
@@ -548,6 +550,7 @@ export default class PlayState extends State {
 	 * @returns {void}
 	 */
 	finishBoss() {
+		this.player?.leaveBossLoadout();
 		this.enemies = this.enemies.filter(
 			(enemy) => enemy instanceof DemonBoss || enemy.isDead,
 		);
