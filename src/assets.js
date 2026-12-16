@@ -1,19 +1,19 @@
 // Central manifest passed to Game while it constructs image, font, and sound services.
 // Add an entry here for every asset in assets/, using a name from enums.js.
 
-import { ImageName } from "./enums.js";
+import { FontName, ImageName } from "./enums.js";
 
 const PACK_01 =
 	"./assets/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)";
 const PACK_02 =
 	"./assets/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)";
 
-/**
- * Font assets loaded during game initialization.
- *
- * @type {readonly FontDefinition[]}
- */
-export const fontDefinitions = [];
+export const fontDefinitions = [
+	{
+		name: FontName.MedievalSharp,
+		path: "./assets/fonts/MedievalSharp-Regular.ttf",
+	},
+];
 
 /**
  * One right-facing action strip. The folder name is repeated because each
