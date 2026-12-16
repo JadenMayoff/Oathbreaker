@@ -231,7 +231,7 @@ export const imageDefinitions = [
 		100,
 	),
 	image(ImageName.Shop, "./assets/shop.png", 1024, 819),
-	image(ImageName.Arena, "./assets/arena.png", 1024, 576),
+	image(ImageName.Courtyard, "./assets/map/background.png", 1152, 864),
 	image(
 		ImageName.KnightBlock,
 		stripPath(PACK_01, "Knight", "Knight_Block.png"),

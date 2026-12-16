@@ -1,6 +1,5 @@
 import Vector from "@lib/Vector.js";
 import {
-	ARENA,
 	HURTBOX_HEIGHT,
 	HURTBOX_OFFSET_X,
 	HURTBOX_OFFSET_Y,
@@ -28,6 +27,9 @@ export default class Actor {
 
 	/** @type {Solid[]} Obstacles this body cannot overlap, such as the shop. */
 	solids = [];
+
+	/** @type {CourtyardCollision | undefined} Grid this body cannot leave. */
+	map;
 
 	/** @type {number} Seconds left of the white hit flash. */
 	hitFlash = 0;
@@ -102,7 +104,7 @@ export default class Actor {
 	}
 
 	/**
-	 * Returns whether the body box fits in the arena at a position and does
+	 * Returns whether the body box fits on open courtyard ground and does
 	 * not overlap a solid, such as the shop.
 	 *
 	 * @param {Vector} position Candidate frame position.
@@ -110,13 +112,9 @@ export default class Actor {
 	 */
 	canOccupy(position) {
 		const hurtbox = this.getHurtbox(position);
-		const insideArena =
-			hurtbox.x >= ARENA.x &&
-			hurtbox.y >= ARENA.y &&
-			hurtbox.x + hurtbox.width <= ARENA.x + ARENA.width &&
-			hurtbox.y + hurtbox.height <= ARENA.y + ARENA.height;
+		const map = this.map;
 
-		if (!insideArena) {
+		if (!map?.contains(hurtbox) || map.blocks(hurtbox)) {
 			return false;
 		}
 
@@ -125,7 +123,7 @@ export default class Actor {
 
 	/**
 	 * Moves up to a distance in one direction, one pixel at a time, stopping
-	 * flush against the arena wall.
+	 * flush against a solid cell.
 	 *
 	 * @param {DirectionName} direction Movement direction.
 	 * @param {number} distance Requested pixel distance.
@@ -145,7 +143,7 @@ export default class Actor {
 	}
 
 	/**
-	 * Moves along both axes, X then y, each axis stops at the arena wall so a diagonal into a wall slides along it
+	 * Moves along both axes, X then y. Each axis stops at a solid cell so a diagonal into a wall slides along it.
 	 *
 	 * @param {number} dx
 	 * @param {number} dy

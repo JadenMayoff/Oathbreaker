@@ -31,6 +31,7 @@ import {
 } from "@src/config/juice.js";
 import { SHRINE_X, SHRINE_Y } from "@src/config/upgrades.js";
 import {
+	CAMERA_ZOOM,
 	CANVAS_HEIGHT,
 	CANVAS_WIDTH,
 	DEBUG_HURT_KEY,
@@ -49,6 +50,7 @@ import {
 	ImageName,
 	StateName,
 } from "@src/enums.js";
+import CourtyardMap from "@src/map/CourtyardMap.js";
 import { getImpactPoint, spawnSparks } from "@src/objects/ImpactSparks.js";
 import SoulDrop from "@src/objects/SoulDrop.js";
 import SoulShrine from "@src/objects/SoulShrine.js";
@@ -87,6 +89,9 @@ export default class PlayState extends State {
 	/** @type {SoulShrine | undefined} */
 	shrine;
 
+	/** @type {CourtyardMap | undefined} */
+	courtyard;
+
 	/** @type {UpgradeShopState | undefined} */
 	shop;
 
@@ -109,6 +114,9 @@ export default class PlayState extends State {
 		this.hitStop = 0;
 		this.souls = [];
 		this.shop = undefined;
+		this.courtyard = new CourtyardMap(
+			this.game.images.get(ImageName.Courtyard),
+		);
 		this.shrine = new SoulShrine(this.game, SHRINE_X, SHRINE_Y);
 
 		const player = createPlayer(this.game, props.character);
@@ -130,9 +138,11 @@ export default class PlayState extends State {
 			new DemonBoss(this.game, player, DEMON_BOSS_SPAWN_X, DEMON_BOSS_SPAWN_Y),
 		];
 
+		player.map = this.courtyard;
 		player.solids = [this.shrine];
 
 		for (const enemy of this.enemies) {
+			enemy.map = this.courtyard;
 			enemy.solids = [this.shrine];
 		}
 
@@ -509,16 +519,19 @@ export default class PlayState extends State {
 	 */
 	render(context) {
 		const player = this.player;
+		const courtyard = this.courtyard;
 
-		if (!player) {
+		if (!player || !courtyard) {
 			return;
 		}
 
 		this.game.camera.follow(
 			player.position.x + FRAME_SIZE / 2,
 			player.position.y + FRAME_SIZE / 2,
-			CANVAS_WIDTH,
-			CANVAS_HEIGHT,
+			courtyard.width,
+			courtyard.height,
+			CANVAS_WIDTH / CAMERA_ZOOM,
+			CANVAS_HEIGHT / CAMERA_ZOOM,
 		);
 
 		context.save();
@@ -586,19 +599,13 @@ export default class PlayState extends State {
 	}
 
 	/**
-	 * Draws the castle courtyard across the whole canvas. Smoothing is on for
-	 * this draw only, because the sheet is not an even multiple of the canvas.
+	 * Draws the castle painting at its real pixel size.
 	 *
 	 * @param {CanvasRenderingContext2D} context Rendering context.
 	 * @returns {void}
 	 */
 	renderBackground(context) {
-		context.save();
-		context.imageSmoothingEnabled = true;
-		this.game.images
-			.get(ImageName.Arena)
-			.render(context, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-		context.restore();
+		this.courtyard?.render(context);
 	}
 
 	/**
@@ -613,6 +620,7 @@ export default class PlayState extends State {
 	renderDebug(context, actors, player) {
 		context.save();
 		context.lineWidth = 1;
+		this.courtyard?.renderDebug(context);
 
 		for (const actor of actors) {
 			if (!(actor instanceof ActorEntity)) {

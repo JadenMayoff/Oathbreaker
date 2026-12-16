@@ -118,6 +118,19 @@ declare global {
 		blocks: (box: CollisionRectangle) => boolean;
 	};
 
+	/** Pixel size of the courtyard painting and one collision cell. */
+	type CourtyardMetrics = {
+		readonly width: number;
+		readonly height: number;
+		readonly tileSize: number;
+	};
+
+	/** Walkable test for a body box against the courtyard grid. */
+	type CourtyardCollision = {
+		contains: (box: CollisionRectangle) => boolean;
+		blocks: (box: CollisionRectangle) => boolean;
+	};
+
 	/** How one burst of impact sparks looks and moves. Very juicy stuff */
 	type SparkStyle = {
 		readonly count: number;

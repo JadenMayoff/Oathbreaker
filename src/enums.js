@@ -74,7 +74,7 @@ export const ImageName = {
 	DemonBossAttack: "demon-boss-attack",
 	Soul: "soul",
 	Shop: "shop",
-	Arena: "arena",
+	Courtyard: "courtyard",
 	KnightBlock: "knight-block",
 	KnightTemplarBlock: "knight-templar-block",
 };
