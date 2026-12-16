@@ -30,7 +30,7 @@ export function getImpactPoint(target, sourcePosition) {
  * burst flies one way with some vertical scatter; a radial burst flies
  * every way.
  *
- * @param {ParticleSystem} particles 
+ * @param {ParticleSystem} particles
  * @param {Vector} point Where the sparks start.
  * @param {SparkStyle} style How many, what colour, and how they move.
  * @param {number} direction 1 to fly right, -1 to fly left. Radial bursts ignore it.

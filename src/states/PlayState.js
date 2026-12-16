@@ -15,6 +15,20 @@ import {
 	PLAYER_SPAWN_Y,
 	ROUND_END_DELAY,
 } from "@src/config/combat.js";
+import {
+	BLOCK_SHAKE,
+	BLOCK_SPARKS,
+	GUARD_BREAK_SHAKE,
+	HEAVY_HIT_SHAKE,
+	HEAVY_HIT_SPARKS,
+	HEAVY_HIT_STOP,
+	LIGHT_HIT_SPARKS,
+	PARRY_HIT_STOP,
+	PARRY_SHAKE,
+	PARRY_SPARKS,
+	PLAYER_HURT_SHAKE,
+	PLAYER_HURT_SPARKS,
+} from "@src/config/juice.js";
 import { SHRINE_X, SHRINE_Y } from "@src/config/upgrades.js";
 import {
 	CANVAS_HEIGHT,
@@ -35,25 +49,10 @@ import {
 	ImageName,
 	StateName,
 } from "@src/enums.js";
-
+import { getImpactPoint, spawnSparks } from "@src/objects/ImpactSparks.js";
 import SoulDrop from "@src/objects/SoulDrop.js";
 import SoulShrine from "@src/objects/SoulShrine.js";
 import UpgradeShopState from "@src/states/UpgradeShopState.js";
-import {
-	BLOCK_SHAKE,
-	BLOCK_SPARKS,
-	GUARD_BREAK_SHAKE,
-	HEAVY_HIT_SHAKE,
-	HEAVY_HIT_SPARKS,
-	HEAVY_HIT_STOP,
-	LIGHT_HIT_SPARKS,
-	PARRY_HIT_STOP,
-	PARRY_SHAKE,
-	PARRY_SPARKS,
-	PLAYER_HURT_SHAKE,
-	PLAYER_HURT_SPARKS,
-} from "@src/config/juice.js";
-import { getImpactPoint, spawnSparks } from "@src/objects/ImpactSparks.js";
 
 /**
  * Builds the knight chosen on the select screen.
@@ -267,7 +266,6 @@ export default class PlayState extends State {
 		}
 	}
 
-
 	/**
 	 * Damages the knight when its feet are inside a live enemy lane band.
 	 * The knight's damage cooldown stops two enemies hitting at once.
@@ -302,12 +300,12 @@ export default class PlayState extends State {
 		}
 	}
 
-	/** Sparks, shakes and freezes 
-	 * 
-	 * @param {string} result 
-	 * @param {Player} player 
-	 * @param {Enemy} enemy 
-	 * @param {AttackDefinition} attack 
+	/** Sparks, shakes and freezes
+	 *
+	 * @param {string} result
+	 * @param {Player} player
+	 * @param {Enemy} enemy
+	 * @param {AttackDefinition} attack
 	 */
 	playHitFeedback(result, player, enemy, attack) {
 		switch (result) {
@@ -335,11 +333,11 @@ export default class PlayState extends State {
 	}
 
 	/** Sparks from where hit landed
-	 * 
-	 * @param {Actor} target 
-	 * @param {Vector} sourcePosition 
-	 * @param {SparkStyle} style 
-	 * @param {boolean} isBounce 
+	 *
+	 * @param {Actor} target
+	 * @param {Vector} sourcePosition
+	 * @param {SparkStyle} style
+	 * @param {boolean} isBounce
 	 */
 	burst(target, sourcePosition, style, isBounce = false) {
 		const awayFromAttacker = sourcePosition.x < target.position.x ? 1 : -1;
@@ -353,9 +351,9 @@ export default class PlayState extends State {
 	}
 
 	/** Starts screen shake
-	 * 
-	 * @param {ShakePreset} preset 
-	 * @param {number} scale 
+	 *
+	 * @param {ShakePreset} preset
+	 * @param {number} scale
 	 */
 	shake(preset, scale = 1) {
 		this.game.screenShake.start(preset.duration, preset.magnitude * scale);

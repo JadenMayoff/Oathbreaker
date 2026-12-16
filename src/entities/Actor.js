@@ -6,9 +6,9 @@ import {
 	HURTBOX_OFFSET_Y,
 	HURTBOX_WIDTH,
 } from "@src/config/combat.js";
+import { HIT_FLASH_DURATION } from "@src/config/juice.js";
 import { stepUntilBlocked } from "@src/directions.js";
 import { Direction } from "@src/enums.js";
-import { HIT_FLASH_DURATION } from "@src/config/juice.js";
 
 /**
  * Shared position, hurtbox, movement, and mirrored drawing for fighters.
@@ -189,7 +189,6 @@ export default class Actor {
 	updateHitFlash(dt) {
 		this.hitFlash = Math.max(0, this.hitFlash - dt);
 	}
-
 
 	/**
 	 * Draws this actor. Subclasses draw their current state.
