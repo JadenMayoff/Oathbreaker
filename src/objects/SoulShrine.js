@@ -1,6 +1,7 @@
 import { isAABBCollision } from "@lib/Collision.js";
 import Graphic from "@lib/Graphic.js";
 import Vector from "@lib/Vector.js";
+import { CAMERA_ZOOM } from "@src/config.js";
 import { SHOP_DRAW_HEIGHT, SHOP_DRAW_WIDTH } from "@src/config/upgrades.js";
 import { ImageName } from "@src/enums.js";
 
@@ -224,6 +225,7 @@ export default class SoulShrine {
 
 	/**
 	 * Draws the prompt above the roof.
+	 * Counter-scales the camera zoom so the label stays 12px on screen.
 	 *
 	 * @param {CanvasRenderingContext2D} context Rendering context.
 	 * @returns {void}
@@ -233,11 +235,15 @@ export default class SoulShrine {
 		const x = Math.round(footprint.x + footprint.width / 2);
 		const y = Math.round(footprint.y - 2);
 
+		context.save();
+		context.translate(x, y);
+		context.scale(1 / CAMERA_ZOOM, 1 / CAMERA_ZOOM);
 		context.font = "12px sans-serif";
 		context.textAlign = "center";
 		context.fillStyle = "#14110f";
-		context.fillText("[E] Shop", x + 1, y + 1);
+		context.fillText("[E] Shop", 1, 1);
 		context.fillStyle = "#f2d48a";
-		context.fillText("[E] Shop", x, y);
+		context.fillText("[E] Shop", 0, 0);
+		context.restore();
 	}
 }
