@@ -334,14 +334,20 @@ export default class PlayState extends State {
 	}
 
 	/**
-	 * Starts the break after a wave falls, or marks the arena cleared after
-	 * the last one. Souls still on the ground do not hold the next wave.
+	 * Starts the break after the spawn window has closed and every enemy has
+	 * fallen, or marks the arena cleared after the last wave. An empty field
+	 * while enemies are still due does not start the break. Souls still on
+	 * the ground do not hold the next wave.
 	 *
 	 * @param {Player} player Knight whose life decides whether the wave counts.
 	 * @returns {void}
 	 */
 	advanceWave(player) {
-		if (player.isDead || this.wavePhase !== WavePhase.Combat) {
+		if (
+			player.isDead ||
+			this.wavePhase !== WavePhase.Combat ||
+			this.spawnTimeLeft > 0
+		) {
 			return;
 		}
 
@@ -769,8 +775,9 @@ export default class PlayState extends State {
 	}
 
 	/**
-	 * Draws the wave number during combat, and the break countdown with the
-	 * skip hint while the next wave is waiting.
+	 * Draws the wave number during combat, with the spawn time while enemies
+	 * are still due, and the break countdown with the skip hint while the
+	 * next wave is waiting.
 	 *
 	 * @param {CanvasRenderingContext2D} context Rendering context.
 	 * @param {Player} player Knight whose clear leaves this line for the victory prompt.
@@ -786,8 +793,10 @@ export default class PlayState extends State {
 		context.font = "14px sans-serif";
 
 		if (this.wavePhase === WavePhase.Combat) {
+			const secondsLeft =
+				this.spawnTimeLeft > 0 ? `  ${Math.ceil(this.spawnTimeLeft)}` : "";
 			context.fillText(
-				`Wave ${this.waveIndex + 1}`,
+				`Wave ${this.waveIndex + 1}${secondsLeft}`,
 				CANVAS_WIDTH / 2,
 				CANVAS_HEIGHT - 18,
 			);
