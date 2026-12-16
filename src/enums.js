@@ -48,6 +48,7 @@ export const EnemyStateName = {
 export const WavePhase = {
 	Combat: "combat",
 	Break: "break",
+	Boss: "boss",
 	Cleared: "cleared",
 };
 

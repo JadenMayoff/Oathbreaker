@@ -76,6 +76,13 @@ export const WAVES = [
 ];
 
 /**
+ * Phase 3 adds, wave 4 then wave 5, in that order. The list repeats.
+ *
+ * @type {readonly string[]}
+ */
+export const BOSS_ADD_IDS = [...(WAVES[3] ?? []), ...(WAVES[4] ?? [])];
+
+/**
  * Spawns one wave member. Roster ids use RosterEnemy. The greatsword
  * skeleton and the armored orc keep their own classes.
  *

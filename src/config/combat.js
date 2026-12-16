@@ -70,6 +70,12 @@ export const DEMON_BOSS_PHASE_2_SPEED = 54;
 /** Whole-number draw scale. The hitbox reach uses the same multiple. */
 export const DEMON_BOSS_SCALE = 3;
 
+/** Seconds between phase 3 adds while fewer than the cap are alive. */
+export const DEMON_BOSS_ADD_INTERVAL = 4;
+
+/** Living adds from waves 4 and 5 that can be on the field at once. */
+export const DEMON_BOSS_ADD_CAP = 3;
+
 export const DEBUG_HIT_DAMAGE = 1;
 export const DAMAGE_COOLDOWN = 0.45;
 export const ENEMY_DAMAGE_COOLDOWN = 0.1;

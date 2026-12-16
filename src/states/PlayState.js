@@ -4,6 +4,10 @@ import State from "@lib/State.js";
 import Vector from "@lib/Vector.js";
 import {
 	DEBUG_HIT_DAMAGE,
+	DEMON_BOSS_ADD_CAP,
+	DEMON_BOSS_ADD_INTERVAL,
+	DEMON_BOSS_SPAWN_X,
+	DEMON_BOSS_SPAWN_Y,
 	FRAME_SIZE,
 	PLAYER_SPAWN_X,
 	PLAYER_SPAWN_Y,
@@ -25,6 +29,7 @@ import {
 } from "@src/config/juice.js";
 import { SHRINE_X, SHRINE_Y } from "@src/config/upgrades.js";
 import {
+	BOSS_ADD_IDS,
 	createWaveEnemy,
 	WAVE_BREAK_SECONDS,
 	WAVE_SPAWN_INTERVAL,
@@ -33,13 +38,16 @@ import {
 	WAVES,
 } from "@src/config/waves.js";
 import {
+	BOSS_CAMERA_ZOOM,
 	CAMERA_ZOOM,
 	CANVAS_HEIGHT,
 	CANVAS_WIDTH,
+	DEBUG_BOSS_KEY,
 	DEBUG_HURT_KEY,
 	DEBUG_TOGGLE_KEY,
 } from "@src/config.js";
 import ActorEntity from "@src/entities/Actor.js";
+import DemonBoss from "@src/entities/DemonBoss.js";
 import Knight from "@src/entities/Knight.js";
 import KnightTemplar from "@src/entities/KnightTemplar.js";
 import {
@@ -127,6 +135,12 @@ export default class PlayState extends State {
 	/** @type {number} Next index into WAVE_SPAWN_SLOTS. */
 	spawnSlotIndex = 0;
 
+	/** @type {number} Next index into the phase 3 add list. */
+	bossAddIndex = 0;
+
+	/** @type {number} Seconds until the next phase 3 add. */
+	bossAddCooldown = 0;
+
 	/**
 	 * Spawns the chosen knight and the first wave, and lists debug values
 	 *
@@ -147,6 +161,9 @@ export default class PlayState extends State {
 		this.spawnCooldown = 0;
 		this.spawnListIndex = 0;
 		this.spawnSlotIndex = 0;
+		this.bossAddIndex = 0;
+		this.bossAddCooldown = 0;
+		this.game.camera.zoom = CAMERA_ZOOM;
 		this.courtyard = new CourtyardMap(
 			this.game.images.get(ImageName.Courtyard),
 		);
@@ -181,6 +198,7 @@ export default class PlayState extends State {
 	 * @returns {void}
 	 */
 	exit() {
+		this.game.camera.zoom = CAMERA_ZOOM;
 		this.game.camera.deactivate();
 		super.exit();
 	}
@@ -204,6 +222,15 @@ export default class PlayState extends State {
 
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
 			debug.setVisible(!debug.isVisible);
+		}
+
+		if (input.isKeyPressed(DEBUG_BOSS_KEY)) {
+			if (this.shop) {
+				this.shop.exit();
+				this.shop = undefined;
+			}
+
+			this.beginBoss();
 		}
 
 		this.tickBreak(dt);
@@ -245,6 +272,7 @@ export default class PlayState extends State {
 
 		this.checkPlayerAttack(player);
 		this.checkEnemyAttacks(player);
+		this.updateBoss(dt);
 		this.spawnSoulDrops();
 		this.updateSouls(dt);
 		this.collectSouls(player);
@@ -341,10 +369,10 @@ export default class PlayState extends State {
 	}
 
 	/**
-	 * Starts the break after the spawn window has closed and every enemy has
-	 * fallen, or marks the arena cleared after the last wave. An empty field
-	 * while enemies are still due does not start the break. Souls still on
-	 * the ground do not hold the next wave.
+	 * Starts the shop break after the spawn window has closed and every
+	 * enemy has fallen. The break after the last wave leads to the golem.
+	 * An empty field while enemies are still due does not start the break.
+	 * Souls still on the ground do not hold the next wave.
 	 *
 	 * @param {Player} player Knight whose life decides whether the wave counts.
 	 * @returns {void}
@@ -362,13 +390,8 @@ export default class PlayState extends State {
 			return;
 		}
 
-		if (this.waveIndex + 1 < WAVES.length) {
-			this.wavePhase = WavePhase.Break;
-			this.breakTimer = WAVE_BREAK_SECONDS;
-			return;
-		}
-
-		this.wavePhase = WavePhase.Cleared;
+		this.wavePhase = WavePhase.Break;
+		this.breakTimer = WAVE_BREAK_SECONDS;
 	}
 
 	/**
@@ -397,7 +420,139 @@ export default class PlayState extends State {
 			this.shop = undefined;
 		}
 
-		this.beginWave(this.waveIndex + 1);
+		if (this.waveIndex + 1 < WAVES.length) {
+			this.beginWave(this.waveIndex + 1);
+			return;
+		}
+
+		this.beginBoss();
+	}
+
+	/**
+	 * Spawns the golem after the last shop break and pulls the camera back
+	 * so the 3× sprite fits. The wave spawner stays closed.
+	 *
+	 * @returns {void}
+	 */
+	beginBoss() {
+		const player = this.player;
+		const courtyard = this.courtyard;
+		const shrine = this.shrine;
+
+		if (!player || !courtyard || !shrine) {
+			throw new Error("The boss fight cannot start.");
+		}
+
+		const boss = new DemonBoss(
+			this.game,
+			player,
+			DEMON_BOSS_SPAWN_X,
+			DEMON_BOSS_SPAWN_Y,
+		);
+
+		boss.map = courtyard;
+		boss.solids = [shrine];
+		this.enemies = [boss];
+		this.wavePhase = WavePhase.Boss;
+		this.breakTimer = 0;
+		this.spawnTimeLeft = 0;
+		this.bossAddIndex = 0;
+		this.bossAddCooldown = DEMON_BOSS_ADD_INTERVAL;
+		this.spawnSlotIndex = 0;
+		this.game.camera.zoom = BOSS_CAMERA_ZOOM;
+	}
+
+	/**
+	 * During phase 3, adds one enemy from wave 4 then wave 5 every few
+	 * seconds while fewer than the cap are alive. The golem's death removes
+	 * the living adds and ends the fight.
+	 *
+	 * @param {number} dt Elapsed seconds.
+	 * @returns {void}
+	 */
+	updateBoss(dt) {
+		const player = this.player;
+
+		if (this.wavePhase !== WavePhase.Boss || !player || player.isDead) {
+			return;
+		}
+
+		const boss = this.enemies.find((enemy) => enemy instanceof DemonBoss);
+
+		if (!(boss instanceof DemonBoss)) {
+			return;
+		}
+
+		if (boss.isDead) {
+			this.finishBoss();
+			return;
+		}
+
+		if (boss.phase < 3 || this.livingAdds() >= DEMON_BOSS_ADD_CAP) {
+			return;
+		}
+
+		this.bossAddCooldown -= dt;
+
+		while (
+			this.bossAddCooldown <= 0 &&
+			this.livingAdds() < DEMON_BOSS_ADD_CAP
+		) {
+			this.spawnBossAdd();
+			this.bossAddCooldown += DEMON_BOSS_ADD_INTERVAL;
+		}
+	}
+
+	/**
+	 * Counts adds that are still fighting. Dead bodies and the golem do not.
+	 *
+	 * @returns {number} Living adds.
+	 */
+	livingAdds() {
+		return this.enemies.filter(
+			(enemy) => !(enemy instanceof DemonBoss) && !enemy.isDead,
+		).length;
+	}
+
+	/**
+	 * Appends the next phase 3 add at the next spawn slot.
+	 *
+	 * @returns {void}
+	 */
+	spawnBossAdd() {
+		const player = this.player;
+		const courtyard = this.courtyard;
+		const shrine = this.shrine;
+		const id = BOSS_ADD_IDS[this.bossAddIndex % BOSS_ADD_IDS.length];
+		const point =
+			WAVE_SPAWN_SLOTS[this.spawnSlotIndex % WAVE_SPAWN_SLOTS.length];
+
+		if (!player || !courtyard || !shrine || !id || !point) {
+			throw new Error("The boss fight has no add to spawn.");
+		}
+
+		const enemy = createWaveEnemy(this.game, player, id, point.x, point.y);
+
+		enemy.map = courtyard;
+		enemy.solids = [shrine];
+		this.enemies.push(enemy);
+		this.bossAddIndex += 1;
+		this.spawnSlotIndex += 1;
+	}
+
+	/**
+	 * Removes living adds without soul drops and opens the cleared courtyard.
+	 * The dead golem stays so its souls can drop. The camera returns to the
+	 * wave zoom.
+	 *
+	 * @returns {void}
+	 */
+	finishBoss() {
+		this.enemies = this.enemies.filter(
+			(enemy) => enemy instanceof DemonBoss || enemy.isDead,
+		);
+		this.wavePhase = WavePhase.Cleared;
+		this.game.camera.zoom = CAMERA_ZOOM;
 	}
 
 	/**
@@ -606,12 +761,15 @@ export default class PlayState extends State {
 	}
 
 	/**
-	 * The shrine opens during a break and after the last wave.
+	 * The shrine opens during a break and after the golem falls. It stays
+	 * closed while a wave or the boss fight is in progress.
 	 *
 	 * @returns {boolean} Whether E can open the shrine.
 	 */
 	canUseShrine() {
-		return this.wavePhase !== WavePhase.Combat;
+		return (
+			this.wavePhase === WavePhase.Break || this.wavePhase === WavePhase.Cleared
+		);
 	}
 
 	/**
@@ -705,13 +863,15 @@ export default class PlayState extends State {
 			return;
 		}
 
+		const zoom = this.game.camera.zoom;
+
 		this.game.camera.follow(
 			player.position.x + FRAME_SIZE / 2,
 			player.position.y + FRAME_SIZE / 2,
 			courtyard.width,
 			courtyard.height,
-			CANVAS_WIDTH / CAMERA_ZOOM,
-			CANVAS_HEIGHT / CAMERA_ZOOM,
+			CANVAS_WIDTH / zoom,
+			CANVAS_HEIGHT / zoom,
 		);
 
 		context.save();
