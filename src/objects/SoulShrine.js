@@ -1,8 +1,8 @@
 import { isAABBCollision } from "@lib/Collision.js";
 import Graphic from "@lib/Graphic.js";
 import Vector from "@lib/Vector.js";
-import { CAMERA_ZOOM } from "@src/config.js";
 import { SHOP_DRAW_HEIGHT, SHOP_DRAW_WIDTH } from "@src/config/upgrades.js";
+import { CAMERA_ZOOM } from "@src/config.js";
 import { ImageName } from "@src/enums.js";
 
 /** Source size of assets/shop.png. */
