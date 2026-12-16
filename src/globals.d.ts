@@ -96,6 +96,23 @@ declare global {
 		readonly comboStep?: number;
 	};
 
+	/** Strips and stats for one roster enemy that uses the shared lane melee AI. */
+	type EnemyRosterDefinition = {
+		/** EnemyRosterId value. */
+		readonly id: string;
+		readonly maxHealth: number;
+		/** Pixels per second. */
+		readonly speed: number;
+		readonly soulValue: number;
+		/** ImageName of the idle strip. Flyers reuse their flying strip. */
+		readonly idleImage: string;
+		/** ImageName of the walk strip. Flyers reuse their flying strip. */
+		readonly walkImage: string;
+		readonly hurtImage: string;
+		readonly deathImage: string;
+		readonly attackProfile: EnemyAttackProfile;
+	};
+
 	/** The one attack an enemy uses and how long it waits between uses. */
 	type EnemyAttackProfile = {
 		readonly attack: AttackDefinition;
