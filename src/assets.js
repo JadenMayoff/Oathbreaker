@@ -480,4 +480,10 @@ export const soundDefinitions = [
 		volume: 0.3,
 		loop: true,
 	},
+	{
+		name: SoundName.MusicBoss,
+		path: `${SOUNDS}/Boss_Battle_theme.mp3`,
+		volume: 0.3,
+		loop: true,
+	},
 ];

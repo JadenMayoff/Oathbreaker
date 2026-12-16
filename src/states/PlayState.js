@@ -30,6 +30,7 @@ import {
 } from "@src/config/juice.js";
 import {
 	BLOCK,
+	BOSS_TRACK,
 	COMBAT_TRACK,
 	ENEMY_DEATH,
 	GUARD_BREAK,
@@ -476,6 +477,7 @@ export default class PlayState extends State {
 		this.bossAddCooldown = DEMON_BOSS_ADD_INTERVAL;
 		this.spawnSlotIndex = 0;
 		this.game.camera.zoom = BOSS_CAMERA_ZOOM;
+		this.game.music.play(BOSS_TRACK);
 	}
 
 	/**
@@ -570,6 +572,7 @@ export default class PlayState extends State {
 		);
 		this.wavePhase = WavePhase.Cleared;
 		this.game.camera.zoom = CAMERA_ZOOM;
+		this.game.music.play(COMBAT_TRACK);
 	}
 
 	/**

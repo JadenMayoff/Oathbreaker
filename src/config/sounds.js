@@ -77,3 +77,6 @@ export const MENU_TRACK = { sound: SoundName.MusicMenu };
 
 /** @type {MusicTrack} */
 export const COMBAT_TRACK = { sound: SoundName.MusicCombat };
+
+/** @type {MusicTrack} */
+export const BOSS_TRACK = { sound: SoundName.MusicBoss };
