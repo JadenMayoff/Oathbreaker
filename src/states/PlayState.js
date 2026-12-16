@@ -27,6 +27,8 @@ import { SHRINE_X, SHRINE_Y } from "@src/config/upgrades.js";
 import {
 	createWaveEnemy,
 	WAVE_BREAK_SECONDS,
+	WAVE_SPAWN_INTERVAL,
+	WAVE_SPAWN_SECONDS,
 	WAVE_SPAWN_SLOTS,
 	WAVES,
 } from "@src/config/waves.js";
@@ -108,6 +110,18 @@ export default class PlayState extends State {
 	/** @type {number} Seconds left before the next wave. */
 	breakTimer = 0;
 
+	/** @type {number} Seconds left in the current wave's spawn window. */
+	spawnTimeLeft = 0;
+
+	/** @type {number} Seconds until the next enemy in this wave. */
+	spawnCooldown = 0;
+
+	/** @type {number} Next index into the current wave's id list. */
+	spawnListIndex = 0;
+
+	/** @type {number} Next index into WAVE_SPAWN_SLOTS. */
+	spawnSlotIndex = 0;
+
 	/**
 	 * Spawns the chosen knight and the first wave, and lists debug values
 	 *
@@ -124,6 +138,10 @@ export default class PlayState extends State {
 		this.waveIndex = 0;
 		this.wavePhase = WavePhase.Combat;
 		this.breakTimer = 0;
+		this.spawnTimeLeft = 0;
+		this.spawnCooldown = 0;
+		this.spawnListIndex = 0;
+		this.spawnSlotIndex = 0;
 		this.courtyard = new CourtyardMap(
 			this.game.images.get(ImageName.Courtyard),
 		);
@@ -228,38 +246,61 @@ export default class PlayState extends State {
 	}
 
 	/**
-	 * Replaces the cast with one wave. Corpses from the previous wave go
-	 * away. Souls already on the ground stay.
+	 * Clears the previous cast and starts this wave with its first enemy.
+	 * Souls already on the ground stay. The spawn window and the gap before
+	 * the next enemy both start here.
 	 *
 	 * @param {number} index Index into WAVES.
 	 * @returns {void}
 	 */
 	beginWave(index) {
-		const player = this.player;
-		const courtyard = this.courtyard;
-		const shrine = this.shrine;
 		const wave = WAVES[index];
 
-		if (!player || !courtyard || !shrine || !wave) {
+		if (!this.player || !this.courtyard || !this.shrine || !wave?.[0]) {
 			throw new Error(`Wave ${index + 1} cannot start.`);
 		}
 
 		this.waveIndex = index;
 		this.wavePhase = WavePhase.Combat;
 		this.breakTimer = 0;
-		this.enemies = wave.map((id, slot) => {
-			const point = WAVE_SPAWN_SLOTS[slot];
+		this.spawnTimeLeft = WAVE_SPAWN_SECONDS;
+		this.spawnCooldown = WAVE_SPAWN_INTERVAL;
+		this.spawnListIndex = 0;
+		this.spawnSlotIndex = 0;
+		this.enemies = [];
+		this.spawnNextEnemy();
+	}
 
-			if (!point) {
-				throw new Error(`Wave ${index + 1} has no spawn slot ${slot + 1}.`);
-			}
+	/**
+	 * Appends the next enemy from this wave's list at the next spawn slot.
+	 *
+	 * @returns {void}
+	 */
+	spawnNextEnemy() {
+		const player = this.player;
+		const courtyard = this.courtyard;
+		const shrine = this.shrine;
+		const wave = WAVES[this.waveIndex];
 
-			const enemy = createWaveEnemy(this.game, player, id, point.x, point.y);
+		if (!player || !courtyard || !shrine || !wave?.length) {
+			throw new Error(`Wave ${this.waveIndex + 1} has no enemy to spawn.`);
+		}
 
-			enemy.map = courtyard;
-			enemy.solids = [shrine];
-			return enemy;
-		});
+		const id = wave[this.spawnListIndex % wave.length];
+		const point =
+			WAVE_SPAWN_SLOTS[this.spawnSlotIndex % WAVE_SPAWN_SLOTS.length];
+
+		if (!id || !point) {
+			throw new Error(`Wave ${this.waveIndex + 1} has no enemy to spawn.`);
+		}
+
+		const enemy = createWaveEnemy(this.game, player, id, point.x, point.y);
+
+		enemy.map = courtyard;
+		enemy.solids = [shrine];
+		this.enemies.push(enemy);
+		this.spawnListIndex += 1;
+		this.spawnSlotIndex += 1;
 	}
 
 	/**

@@ -7,6 +7,12 @@ import { getEnemyRosterDefinition } from "./enemies.js";
 /** Seconds between waves. The next wave starts when this runs out. */
 export const WAVE_BREAK_SECONDS = 25;
 
+/** Seconds a wave keeps its spawn window open. */
+export const WAVE_SPAWN_SECONDS = 45;
+
+/** Seconds between enemies while that window is open. */
+export const WAVE_SPAWN_INTERVAL = 3;
+
 /**
  * Open floor on the left and right of the courtyard, in spawn order.
  * A wave uses the first slots it needs.
