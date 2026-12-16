@@ -9,8 +9,8 @@ export const HURTBOX_HEIGHT = 28;
 
 export const KNIGHT_MAX_HEALTH = 4;
 export const KNIGHT_SPEED = 90;
-export const KNIGHT_TEMPLAR_MAX_HEALTH = 6;
-export const KNIGHT_TEMPLAR_SPEED = 70;
+export const KNIGHT_TEMPLAR_MAX_HEALTH = 7;
+export const KNIGHT_TEMPLAR_SPEED = 82;
 export const KNIGHT_MAX_STAMINA = 90;
 export const KNIGHT_BLOCK_PUSHBACK = 16;
 export const KNIGHT_TEMPLAR_MAX_STAMINA = 130;
