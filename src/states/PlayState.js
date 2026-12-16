@@ -229,6 +229,7 @@ export default class PlayState extends State {
 			);
 		}
 
+		this.updateSpawns(dt);
 		player.update(dt);
 
 		for (const enemy of this.enemies) {
@@ -301,6 +302,35 @@ export default class PlayState extends State {
 		this.enemies.push(enemy);
 		this.spawnListIndex += 1;
 		this.spawnSlotIndex += 1;
+	}
+
+	/**
+	 * Counts down the spawn window and adds the next listed enemy every
+	 * interval. The spawn that would land as the window hits zero does not
+	 * happen. An empty field does not stop the window.
+	 *
+	 * @param {number} dt Elapsed seconds.
+	 * @returns {void}
+	 */
+	updateSpawns(dt) {
+		const player = this.player;
+
+		if (
+			!player ||
+			player.isDead ||
+			this.wavePhase !== WavePhase.Combat ||
+			this.spawnTimeLeft <= 0
+		) {
+			return;
+		}
+
+		this.spawnTimeLeft = Math.max(0, this.spawnTimeLeft - dt);
+		this.spawnCooldown -= dt;
+
+		while (this.spawnCooldown <= 0 && this.spawnTimeLeft > 0) {
+			this.spawnNextEnemy();
+			this.spawnCooldown += WAVE_SPAWN_INTERVAL;
+		}
 	}
 
 	/**
