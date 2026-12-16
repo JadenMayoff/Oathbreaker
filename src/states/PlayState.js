@@ -522,8 +522,18 @@ export default class PlayState extends State {
 	}
 
 	/**
+	 * The shrine opens during a break and after the last wave.
+	 *
+	 * @returns {boolean} Whether E can open the shrine.
+	 */
+	canUseShrine() {
+		return this.wavePhase !== WavePhase.Combat;
+	}
+
+	/**
 	 * Opens the shrine when the knight is in front of it and presses E.
-	 * Only idle and walk can open it, so a swing is not frozen mid-attack.
+	 * A wave in progress ignores E. Only idle and walk can open it, so a
+	 * swing is not frozen mid-attack.
 	 *
 	 * @param {Player} player Knight who may open the shop.
 	 * @returns {void}
@@ -532,6 +542,7 @@ export default class PlayState extends State {
 		const shrine = this.shrine;
 
 		if (
+			!this.canUseShrine() ||
 			!shrine ||
 			!player.canOpenShop ||
 			!shrine.overlaps(player.getHurtbox())
@@ -642,6 +653,7 @@ export default class PlayState extends State {
 		}
 
 		if (
+			this.canUseShrine() &&
 			this.shrine &&
 			!this.shop &&
 			!player.isDead &&
@@ -658,8 +670,9 @@ export default class PlayState extends State {
 		context.font = "12px sans-serif";
 		context.textAlign = "left";
 		context.fillStyle = "white";
+		const shopHint = this.canUseShrine() ? "   E shop" : "";
 		context.fillText(
-			"WASD move   J light   K heavy   H heal   E shop   F test hit   Q debug",
+			`WASD move   J light   K heavy   H heal${shopHint}   F test hit   Q debug`,
 			20,
 			14,
 		);
@@ -668,6 +681,7 @@ export default class PlayState extends State {
 		context.fillText(`Souls ${player.souls}`, CANVAS_WIDTH - 12, 14);
 		context.fillStyle = "#9ddeaf";
 		context.fillText(`Flasks ${player.flasks}`, CANVAS_WIDTH - 12, 28);
+		this.renderWaveStatus(context, player);
 
 		if (this.canLeaveArena(player)) {
 			context.textAlign = "center";
@@ -681,6 +695,45 @@ export default class PlayState extends State {
 		}
 
 		this.shop?.render(context);
+	}
+
+	/**
+	 * Draws the wave number during combat, and the break countdown with the
+	 * skip hint while the next wave is waiting.
+	 *
+	 * @param {CanvasRenderingContext2D} context Rendering context.
+	 * @param {Player} player Knight whose clear leaves this line for the victory prompt.
+	 * @returns {void}
+	 */
+	renderWaveStatus(context, player) {
+		if (this.canLeaveArena(player)) {
+			return;
+		}
+
+		context.textAlign = "center";
+		context.fillStyle = "#f2d48a";
+		context.font = "14px sans-serif";
+
+		if (this.wavePhase === WavePhase.Combat) {
+			context.fillText(
+				`Wave ${this.waveIndex + 1}`,
+				CANVAS_WIDTH / 2,
+				CANVAS_HEIGHT - 18,
+			);
+			return;
+		}
+
+		if (this.wavePhase !== WavePhase.Break) {
+			return;
+		}
+
+		const seconds = Math.max(0, Math.ceil(this.breakTimer));
+		const skipHint = this.shop ? "" : "    Enter to start now";
+		context.fillText(
+			`Next wave in ${seconds}${skipHint}`,
+			CANVAS_WIDTH / 2,
+			CANVAS_HEIGHT - 18,
+		);
 	}
 
 	/**
