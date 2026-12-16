@@ -3,14 +3,8 @@ import Input from "@lib/Input.js";
 import State from "@lib/State.js";
 import Vector from "@lib/Vector.js";
 import {
-	ARMORED_ORC_SPAWN_X,
-	ARMORED_ORC_SPAWN_Y,
 	DEBUG_HIT_DAMAGE,
-	DEMON_BOSS_SPAWN_X,
-	DEMON_BOSS_SPAWN_Y,
 	FRAME_SIZE,
-	GREATSWORD_SKELETON_SPAWN_X,
-	GREATSWORD_SKELETON_SPAWN_Y,
 	PLAYER_SPAWN_X,
 	PLAYER_SPAWN_Y,
 	ROUND_END_DELAY,
@@ -31,6 +25,14 @@ import {
 } from "@src/config/juice.js";
 import { SHRINE_X, SHRINE_Y } from "@src/config/upgrades.js";
 import {
+	createWaveEnemy,
+	WAVE_BREAK_SECONDS,
+	WAVE_SPAWN_INTERVAL,
+	WAVE_SPAWN_SECONDS,
+	WAVE_SPAWN_SLOTS,
+	WAVES,
+} from "@src/config/waves.js";
+import {
 	CAMERA_ZOOM,
 	CANVAS_HEIGHT,
 	CANVAS_WIDTH,
@@ -38,9 +40,6 @@ import {
 	DEBUG_TOGGLE_KEY,
 } from "@src/config.js";
 import ActorEntity from "@src/entities/Actor.js";
-import ArmoredOrc from "@src/entities/ArmoredOrc.js";
-import DemonBoss from "@src/entities/DemonBoss.js";
-import GreatswordSkeleton from "@src/entities/GreatswordSkeleton.js";
 import Knight from "@src/entities/Knight.js";
 import KnightTemplar from "@src/entities/KnightTemplar.js";
 import {
@@ -49,6 +48,7 @@ import {
 	HitResult,
 	ImageName,
 	StateName,
+	WavePhase,
 } from "@src/enums.js";
 import CourtyardMap from "@src/map/CourtyardMap.js";
 import { getImpactPoint, spawnSparks } from "@src/objects/ImpactSparks.js";
@@ -72,7 +72,7 @@ function createPlayer(services, character) {
 }
 
 /**
- * Runs the arena: one knight, two lane enemies, and the Flame Golem boss.
+ * Runs the arena as a sequence of waves, with a break between each one.
  *
  * @extends {State<PlayStateProps>}
  */
@@ -101,8 +101,29 @@ export default class PlayState extends State {
 	/** @type {number} Seconds left of the impact freeze */
 	hitStop = 0;
 
+	/** @type {number} Index into WAVES. The first wave is 0. */
+	waveIndex = 0;
+
+	/** @type {string} WavePhase value. */
+	wavePhase = WavePhase.Combat;
+
+	/** @type {number} Seconds left before the next wave. */
+	breakTimer = 0;
+
+	/** @type {number} Seconds left in the current wave's spawn window. */
+	spawnTimeLeft = 0;
+
+	/** @type {number} Seconds until the next enemy in this wave. */
+	spawnCooldown = 0;
+
+	/** @type {number} Next index into the current wave's id list. */
+	spawnListIndex = 0;
+
+	/** @type {number} Next index into WAVE_SPAWN_SLOTS. */
+	spawnSlotIndex = 0;
+
 	/**
-	 * Spawns the chosen knight and the lane cast, and lists debug values
+	 * Spawns the chosen knight and the first wave, and lists debug values
 	 *
 	 * @param {PlayStateProps} props Chosen character
 	 * @returns {void}
@@ -114,6 +135,13 @@ export default class PlayState extends State {
 		this.hitStop = 0;
 		this.souls = [];
 		this.shop = undefined;
+		this.waveIndex = 0;
+		this.wavePhase = WavePhase.Combat;
+		this.breakTimer = 0;
+		this.spawnTimeLeft = 0;
+		this.spawnCooldown = 0;
+		this.spawnListIndex = 0;
+		this.spawnSlotIndex = 0;
 		this.courtyard = new CourtyardMap(
 			this.game.images.get(ImageName.Courtyard),
 		);
@@ -122,29 +150,9 @@ export default class PlayState extends State {
 		const player = createPlayer(this.game, props.character);
 
 		this.player = player;
-		this.enemies = [
-			new GreatswordSkeleton(
-				this.game,
-				player,
-				GREATSWORD_SKELETON_SPAWN_X,
-				GREATSWORD_SKELETON_SPAWN_Y,
-			),
-			new ArmoredOrc(
-				this.game,
-				player,
-				ARMORED_ORC_SPAWN_X,
-				ARMORED_ORC_SPAWN_Y,
-			),
-			new DemonBoss(this.game, player, DEMON_BOSS_SPAWN_X, DEMON_BOSS_SPAWN_Y),
-		];
-
 		player.map = this.courtyard;
 		player.solids = [this.shrine];
-
-		for (const enemy of this.enemies) {
-			enemy.map = this.courtyard;
-			enemy.solids = [this.shrine];
-		}
+		this.beginWave(0);
 
 		this.game.debug.watch("Player", {
 			state: () => player.state.constructor.name,
@@ -157,6 +165,8 @@ export default class PlayState extends State {
 			facing: () => player.facing,
 			stamina: () => `${Math.round(player.stamina)} / ${player.maxStamina}`,
 			lastHit: () => player.lastHitResult,
+			wave: () => `${this.waveIndex + 1} / ${WAVES.length}`,
+			wavePhase: () => this.wavePhase,
 		});
 	}
 
@@ -189,6 +199,8 @@ export default class PlayState extends State {
 			debug.setVisible(!debug.isVisible);
 		}
 
+		this.tickBreak(dt);
+
 		if (this.shop) {
 			this.shop.update(dt);
 
@@ -217,6 +229,7 @@ export default class PlayState extends State {
 			);
 		}
 
+		this.updateSpawns(dt);
 		player.update(dt);
 
 		for (const enemy of this.enemies) {
@@ -229,7 +242,155 @@ export default class PlayState extends State {
 		this.updateSouls(dt);
 		this.collectSouls(player);
 		this.tryOpenShop(player);
+		this.advanceWave(player);
 		this.updateRoundEnd(player, dt);
+	}
+
+	/**
+	 * Clears the previous cast and starts this wave with its first enemy.
+	 * Souls already on the ground stay. The spawn window and the gap before
+	 * the next enemy both start here.
+	 *
+	 * @param {number} index Index into WAVES.
+	 * @returns {void}
+	 */
+	beginWave(index) {
+		const wave = WAVES[index];
+
+		if (!this.player || !this.courtyard || !this.shrine || !wave?.[0]) {
+			throw new Error(`Wave ${index + 1} cannot start.`);
+		}
+
+		this.waveIndex = index;
+		this.wavePhase = WavePhase.Combat;
+		this.breakTimer = 0;
+		this.spawnTimeLeft = WAVE_SPAWN_SECONDS;
+		this.spawnCooldown = WAVE_SPAWN_INTERVAL;
+		this.spawnListIndex = 0;
+		this.spawnSlotIndex = 0;
+		this.enemies = [];
+		this.spawnNextEnemy();
+	}
+
+	/**
+	 * Appends the next enemy from this wave's list at the next spawn slot.
+	 *
+	 * @returns {void}
+	 */
+	spawnNextEnemy() {
+		const player = this.player;
+		const courtyard = this.courtyard;
+		const shrine = this.shrine;
+		const wave = WAVES[this.waveIndex];
+
+		if (!player || !courtyard || !shrine || !wave?.length) {
+			throw new Error(`Wave ${this.waveIndex + 1} has no enemy to spawn.`);
+		}
+
+		const id = wave[this.spawnListIndex % wave.length];
+		const point =
+			WAVE_SPAWN_SLOTS[this.spawnSlotIndex % WAVE_SPAWN_SLOTS.length];
+
+		if (!id || !point) {
+			throw new Error(`Wave ${this.waveIndex + 1} has no enemy to spawn.`);
+		}
+
+		const enemy = createWaveEnemy(this.game, player, id, point.x, point.y);
+
+		enemy.map = courtyard;
+		enemy.solids = [shrine];
+		this.enemies.push(enemy);
+		this.spawnListIndex += 1;
+		this.spawnSlotIndex += 1;
+	}
+
+	/**
+	 * Counts down the spawn window and adds the next listed enemy every
+	 * interval. The spawn that would land as the window hits zero does not
+	 * happen. An empty field does not stop the window.
+	 *
+	 * @param {number} dt Elapsed seconds.
+	 * @returns {void}
+	 */
+	updateSpawns(dt) {
+		const player = this.player;
+
+		if (
+			!player ||
+			player.isDead ||
+			this.wavePhase !== WavePhase.Combat ||
+			this.spawnTimeLeft <= 0
+		) {
+			return;
+		}
+
+		this.spawnTimeLeft = Math.max(0, this.spawnTimeLeft - dt);
+		this.spawnCooldown -= dt;
+
+		while (this.spawnCooldown <= 0 && this.spawnTimeLeft > 0) {
+			this.spawnNextEnemy();
+			this.spawnCooldown += WAVE_SPAWN_INTERVAL;
+		}
+	}
+
+	/**
+	 * Starts the break after the spawn window has closed and every enemy has
+	 * fallen, or marks the arena cleared after the last wave. An empty field
+	 * while enemies are still due does not start the break. Souls still on
+	 * the ground do not hold the next wave.
+	 *
+	 * @param {Player} player Knight whose life decides whether the wave counts.
+	 * @returns {void}
+	 */
+	advanceWave(player) {
+		if (
+			player.isDead ||
+			this.wavePhase !== WavePhase.Combat ||
+			this.spawnTimeLeft > 0
+		) {
+			return;
+		}
+
+		if (!this.enemies.every((enemy) => enemy.isDead)) {
+			return;
+		}
+
+		if (this.waveIndex + 1 < WAVES.length) {
+			this.wavePhase = WavePhase.Break;
+			this.breakTimer = WAVE_BREAK_SECONDS;
+			return;
+		}
+
+		this.wavePhase = WavePhase.Cleared;
+	}
+
+	/**
+	 * Counts down the break. Enter starts the next wave early when the shop
+	 * is closed. At zero the shop closes and the next wave starts.
+	 *
+	 * @param {number} dt Elapsed seconds.
+	 * @returns {void}
+	 */
+	tickBreak(dt) {
+		const player = this.player;
+
+		if (this.wavePhase !== WavePhase.Break || !player || player.isDead) {
+			return;
+		}
+
+		this.breakTimer -= dt;
+
+		const skip = !this.shop && this.game.input.isKeyPressed(Input.KEYS.ENTER);
+		if (this.breakTimer > 0 && !skip) {
+			return;
+		}
+
+		if (this.shop) {
+			this.shop.exit();
+			this.shop = undefined;
+		}
+
+		this.beginWave(this.waveIndex + 1);
 	}
 
 	/**
@@ -438,8 +599,18 @@ export default class PlayState extends State {
 	}
 
 	/**
+	 * The shrine opens during a break and after the last wave.
+	 *
+	 * @returns {boolean} Whether E can open the shrine.
+	 */
+	canUseShrine() {
+		return this.wavePhase !== WavePhase.Combat;
+	}
+
+	/**
 	 * Opens the shrine when the knight is in front of it and presses E.
-	 * Only idle and walk can open it, so a swing is not frozen mid-attack.
+	 * A wave in progress ignores E. Only idle and walk can open it, so a
+	 * swing is not frozen mid-attack.
 	 *
 	 * @param {Player} player Knight who may open the shop.
 	 * @returns {void}
@@ -448,6 +619,7 @@ export default class PlayState extends State {
 		const shrine = this.shrine;
 
 		if (
+			!this.canUseShrine() ||
 			!shrine ||
 			!player.canOpenShop ||
 			!shrine.overlaps(player.getHurtbox())
@@ -464,7 +636,7 @@ export default class PlayState extends State {
 	}
 
 	/**
-	 * Returns whether every enemy has fallen, every soul is collected, and
+	 * Returns whether the last wave has fallen, every soul is collected, and
 	 * the knight is still alive. The shrine can still be used until Enter.
 	 *
 	 * @param {Player} player Knight whose life decides the result.
@@ -472,6 +644,7 @@ export default class PlayState extends State {
 	 */
 	canLeaveArena(player) {
 		return (
+			this.wavePhase === WavePhase.Cleared &&
 			!player.isDead &&
 			!this.shop &&
 			this.souls.length === 0 &&
@@ -557,6 +730,7 @@ export default class PlayState extends State {
 		}
 
 		if (
+			this.canUseShrine() &&
 			this.shrine &&
 			!this.shop &&
 			!player.isDead &&
@@ -573,8 +747,9 @@ export default class PlayState extends State {
 		context.font = "12px sans-serif";
 		context.textAlign = "left";
 		context.fillStyle = "white";
+		const shopHint = this.canUseShrine() ? "   E shop" : "";
 		context.fillText(
-			"WASD move   J light   K heavy   H heal   E shop   F test hit   Q debug",
+			`WASD move   J light   K heavy   H heal${shopHint}   F test hit   Q debug`,
 			20,
 			14,
 		);
@@ -583,6 +758,7 @@ export default class PlayState extends State {
 		context.fillText(`Souls ${player.souls}`, CANVAS_WIDTH - 12, 14);
 		context.fillStyle = "#9ddeaf";
 		context.fillText(`Flasks ${player.flasks}`, CANVAS_WIDTH - 12, 28);
+		this.renderWaveStatus(context, player);
 
 		if (this.canLeaveArena(player)) {
 			context.textAlign = "center";
@@ -596,6 +772,48 @@ export default class PlayState extends State {
 		}
 
 		this.shop?.render(context);
+	}
+
+	/**
+	 * Draws the wave number during combat, with the spawn time while enemies
+	 * are still due, and the break countdown with the skip hint while the
+	 * next wave is waiting.
+	 *
+	 * @param {CanvasRenderingContext2D} context Rendering context.
+	 * @param {Player} player Knight whose clear leaves this line for the victory prompt.
+	 * @returns {void}
+	 */
+	renderWaveStatus(context, player) {
+		if (this.canLeaveArena(player)) {
+			return;
+		}
+
+		context.textAlign = "center";
+		context.fillStyle = "#f2d48a";
+		context.font = "14px sans-serif";
+
+		if (this.wavePhase === WavePhase.Combat) {
+			const secondsLeft =
+				this.spawnTimeLeft > 0 ? `  ${Math.ceil(this.spawnTimeLeft)}` : "";
+			context.fillText(
+				`Wave ${this.waveIndex + 1}${secondsLeft}`,
+				CANVAS_WIDTH / 2,
+				CANVAS_HEIGHT - 18,
+			);
+			return;
+		}
+
+		if (this.wavePhase !== WavePhase.Break) {
+			return;
+		}
+
+		const seconds = Math.max(0, Math.ceil(this.breakTimer));
+		const skipHint = this.shop ? "" : "    Enter to start now";
+		context.fillText(
+			`Next wave in ${seconds}${skipHint}`,
+			CANVAS_WIDTH / 2,
+			CANVAS_HEIGHT - 18,
+		);
 	}
 
 	/**

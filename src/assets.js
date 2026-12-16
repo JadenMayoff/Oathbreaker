@@ -40,6 +40,175 @@ function image(name, path, width, height) {
 }
 
 /**
+ * Right-facing action strips for one roster character. Every strip is one
+ * row of 100px frames, so the height is always 100.
+ *
+ * @param {string} pack Pack root, relative to index.html.
+ * @param {string} folder Character folder. The file prefix matches it.
+ * @param {readonly (readonly [string, string, number])[]} strips Image name, file suffix, and width.
+ * @returns {ImageDefinition[]}
+ */
+function characterStrips(pack, folder, strips) {
+	return strips.map(([name, suffix, width]) =>
+		image(name, stripPath(pack, folder, `${folder}_${suffix}.png`), width, 100),
+	);
+}
+
+/**
+ * Roster enemies. The bat and blood monster B have a Flying strip and no
+ * Idle or Walk strip, so Flying fills both of those slots.
+ *
+ * @type {readonly ImageDefinition[]}
+ */
+const rosterImageDefinitions = [
+	...characterStrips(PACK_01, "Bat", [
+		[ImageName.BatFlying, "Flying", 600],
+		[ImageName.BatHurt, "Hurt", 400],
+		[ImageName.BatDeath, "Death", 400],
+		[ImageName.BatAttack, "Attack01", 600],
+	]),
+	...characterStrips(PACK_01, "Skeleton", [
+		[ImageName.SkeletonIdle, "Idle", 600],
+		[ImageName.SkeletonWalk, "Walk", 800],
+		[ImageName.SkeletonHurt, "Hurt", 400],
+		[ImageName.SkeletonDeath, "Death", 400],
+		[ImageName.SkeletonAttack, "Attack01", 600],
+	]),
+	...characterStrips(PACK_01, "Orc", [
+		[ImageName.OrcIdle, "Idle", 600],
+		[ImageName.OrcWalk, "Walk", 800],
+		[ImageName.OrcHurt, "Hurt", 400],
+		[ImageName.OrcDeath, "Death", 400],
+		[ImageName.OrcAttack, "Attack01", 600],
+	]),
+	...characterStrips(PACK_01, "Armored Skeleton", [
+		[ImageName.ArmoredSkeletonIdle, "Idle", 600],
+		[ImageName.ArmoredSkeletonWalk, "Walk", 800],
+		[ImageName.ArmoredSkeletonHurt, "Hurt", 400],
+		[ImageName.ArmoredSkeletonDeath, "Death", 400],
+		[ImageName.ArmoredSkeletonAttack, "Attack01", 800],
+	]),
+	...characterStrips(PACK_01, "Orc rider", [
+		[ImageName.OrcRiderIdle, "Idle", 600],
+		[ImageName.OrcRiderWalk, "Walk", 800],
+		[ImageName.OrcRiderHurt, "Hurt", 400],
+		[ImageName.OrcRiderDeath, "Death", 400],
+		[ImageName.OrcRiderAttack, "Attack01", 800],
+	]),
+	...characterStrips(PACK_01, "Werewolf", [
+		[ImageName.WerewolfIdle, "Idle", 600],
+		[ImageName.WerewolfWalk, "Walk", 800],
+		[ImageName.WerewolfHurt, "Hurt", 400],
+		[ImageName.WerewolfDeath, "Death", 400],
+		[ImageName.WerewolfAttack, "Attack01", 900],
+	]),
+	...characterStrips(PACK_01, "Necromancer", [
+		[ImageName.NecromancerIdle, "Idle", 600],
+		[ImageName.NecromancerWalk, "Walk", 600],
+		[ImageName.NecromancerHurt, "Hurt", 400],
+		[ImageName.NecromancerDeath, "Death", 900],
+		[ImageName.NecromancerAttack, "Attack01", 900],
+	]),
+	...characterStrips(PACK_01, "Elite Orc", [
+		[ImageName.EliteOrcIdle, "Idle", 600],
+		[ImageName.EliteOrcWalk, "Walk", 800],
+		[ImageName.EliteOrcHurt, "Hurt", 400],
+		[ImageName.EliteOrcDeath, "Death", 400],
+		[ImageName.EliteOrcAttack, "Attack01", 700],
+	]),
+	...characterStrips(PACK_01, "Werebear", [
+		[ImageName.WerebearIdle, "Idle", 600],
+		[ImageName.WerebearWalk, "Walk", 800],
+		[ImageName.WerebearHurt, "Hurt", 400],
+		[ImageName.WerebearDeath, "Death", 400],
+		[ImageName.WerebearAttack, "Attack01", 900],
+	]),
+	...characterStrips(PACK_02, "Hellhound", [
+		[ImageName.HellhoundIdle, "Idle", 600],
+		[ImageName.HellhoundWalk, "Walk", 800],
+		[ImageName.HellhoundHurt, "Hurt", 400],
+		[ImageName.HellhoundDeath, "Death", 400],
+		[ImageName.HellhoundAttack, "Attack01", 800],
+	]),
+	...characterStrips(PACK_02, "Demon_A", [
+		[ImageName.DemonAIdle, "Idle", 600],
+		[ImageName.DemonAWalk, "Walk", 800],
+		[ImageName.DemonAHurt, "Hurt", 400],
+		[ImageName.DemonADeath, "Death", 400],
+		[ImageName.DemonAAttack, "Attack01", 700],
+	]),
+	...characterStrips(PACK_02, "Demon_B", [
+		[ImageName.DemonBIdle, "Idle", 600],
+		[ImageName.DemonBWalk, "Walk", 800],
+		[ImageName.DemonBHurt, "Hurt", 400],
+		[ImageName.DemonBDeath, "Death", 400],
+		[ImageName.DemonBAttack, "Attack01", 900],
+	]),
+	...characterStrips(PACK_02, "Demon_C", [
+		[ImageName.DemonCIdle, "Idle", 600],
+		[ImageName.DemonCWalk, "Walk", 600],
+		[ImageName.DemonCHurt, "Hurt", 400],
+		[ImageName.DemonCDeath, "Death", 400],
+		[ImageName.DemonCAttack, "Attack01", 600],
+	]),
+	...characterStrips(PACK_02, "Demon_D", [
+		[ImageName.DemonDIdle, "Idle", 600],
+		[ImageName.DemonDWalk, "Walk", 800],
+		[ImageName.DemonDHurt, "Hurt", 400],
+		[ImageName.DemonDDeath, "Death", 400],
+		[ImageName.DemonDAttack, "Attack01", 1100],
+	]),
+	...characterStrips(PACK_02, "Demon_E", [
+		[ImageName.DemonEIdle, "Idle", 600],
+		[ImageName.DemonEWalk, "Walk", 800],
+		[ImageName.DemonEHurt, "Hurt", 400],
+		[ImageName.DemonEDeath, "Death", 400],
+		[ImageName.DemonEAttack, "Attack01", 800],
+	]),
+	...characterStrips(PACK_02, "Demoness_A", [
+		[ImageName.DemonessAIdle, "Idle", 600],
+		[ImageName.DemonessAWalk, "Walk", 800],
+		[ImageName.DemonessAHurt, "Hurt", 400],
+		[ImageName.DemonessADeath, "Death", 400],
+		[ImageName.DemonessAAttack, "Attack01", 900],
+	]),
+	...characterStrips(PACK_02, "Demoness_B", [
+		[ImageName.DemonessBIdle, "Idle", 600],
+		[ImageName.DemonessBWalk, "Walk", 600],
+		[ImageName.DemonessBHurt, "Hurt", 400],
+		[ImageName.DemonessBDeath, "Death", 400],
+		[ImageName.DemonessBAttack, "Attack01", 800],
+	]),
+	...characterStrips(PACK_02, "Black Knight_A", [
+		[ImageName.BlackKnightAIdle, "Idle", 600],
+		[ImageName.BlackKnightAWalk, "Walk", 800],
+		[ImageName.BlackKnightAHurt, "Hurt", 400],
+		[ImageName.BlackKnightADeath, "Death", 400],
+		[ImageName.BlackKnightAAttack, "Attack01", 1600],
+	]),
+	...characterStrips(PACK_02, "Blood Monster_A", [
+		[ImageName.BloodMonsterAIdle, "Idle", 600],
+		[ImageName.BloodMonsterAWalk, "Walk", 800],
+		[ImageName.BloodMonsterAHurt, "Hurt", 400],
+		[ImageName.BloodMonsterADeath, "Death", 400],
+		[ImageName.BloodMonsterAAttack, "Attack01", 800],
+	]),
+	...characterStrips(PACK_02, "Blood Monster_B", [
+		[ImageName.BloodMonsterBFlying, "Flying", 600],
+		[ImageName.BloodMonsterBHurt, "Hurt", 400],
+		[ImageName.BloodMonsterBDeath, "Death", 600],
+		[ImageName.BloodMonsterBAttack, "Attack01", 800],
+	]),
+	...characterStrips(PACK_02, "Minotaur", [
+		[ImageName.MinotaurIdle, "Idle", 600],
+		[ImageName.MinotaurWalk, "Walk", 800],
+		[ImageName.MinotaurHurt, "Hurt", 400],
+		[ImageName.MinotaurDeath, "Death", 400],
+		[ImageName.MinotaurAttack, "Attack01", 800],
+	]),
+];
+
+/**
  * Image assets loaded during game initialization.
  * Attack and block strips stay on disk until the combat pass.
  *
@@ -244,6 +413,7 @@ export const imageDefinitions = [
 		400,
 		100,
 	),
+	...rosterImageDefinitions,
 ];
 
 /**
