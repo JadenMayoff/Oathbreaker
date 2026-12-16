@@ -1,5 +1,3 @@
-import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
-
 /** Width and height of one cell in every Tiny RPG action strip. */
 export const FRAME_SIZE = 100;
 
@@ -8,17 +6,6 @@ export const HURTBOX_OFFSET_X = 30;
 export const HURTBOX_OFFSET_Y = 32;
 export const HURTBOX_WIDTH = 40;
 export const HURTBOX_HEIGHT = 28;
-
-/**
- * The courtyard floor in the arena backdrop. The castle wall above it is
- * scenery, so bodies stay on the stone.
- */
-export const ARENA = {
-	x: 8,
-	y: 214,
-	width: CANVAS_WIDTH - 16,
-	height: CANVAS_HEIGHT - 214 - 8,
-};
 
 export const KNIGHT_MAX_HEALTH = 4;
 export const KNIGHT_SPEED = 90;
@@ -105,11 +92,11 @@ export const WALK_FRAME_INTERVAL = 0.12;
 export const HURT_FRAME_INTERVAL = 0.08;
 export const DEATH_FRAME_INTERVAL = 0.12;
 
-export const PLAYER_SPAWN_X = 120;
-export const PLAYER_SPAWN_Y = 200;
-export const GREATSWORD_SKELETON_SPAWN_X = 470;
-export const GREATSWORD_SKELETON_SPAWN_Y = 188;
-export const ARMORED_ORC_SPAWN_X = 510;
-export const ARMORED_ORC_SPAWN_Y = 240;
-export const DEMON_BOSS_SPAWN_X = 400;
-export const DEMON_BOSS_SPAWN_Y = 268;
+export const PLAYER_SPAWN_X = 526;
+export const PLAYER_SPAWN_Y = 394;
+export const GREATSWORD_SKELETON_SPAWN_X = 522;
+export const GREATSWORD_SKELETON_SPAWN_Y = 244;
+export const ARMORED_ORC_SPAWN_X = 294;
+export const ARMORED_ORC_SPAWN_Y = 388;
+export const DEMON_BOSS_SPAWN_X = 530;
+export const DEMON_BOSS_SPAWN_Y = 544;

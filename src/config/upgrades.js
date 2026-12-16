@@ -56,8 +56,8 @@ export const FLASK_COST = 6;
 export const FLASK_GAIN = 1;
 
 /** Top-left of the shop sheet. The building sits inside the sheet's empty padding. */
-export const SHRINE_X = 20;
-export const SHRINE_Y = 220;
+export const SHRINE_X = 384;
+export const SHRINE_Y = 215;
 
 /** Drawn size of the 1024×819 shop sheet, keeping its aspect ratio. */
 export const SHOP_DRAW_WIDTH = 80;
