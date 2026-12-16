@@ -1,7 +1,7 @@
 // Central manifest passed to Game while it constructs image, font, and sound services.
 // Add an entry here for every asset in assets/, using a name from enums.js.
 
-import { FontName, ImageName } from "./enums.js";
+import { FontName, ImageName, SoundName } from "./enums.js";
 
 const PACK_01 =
 	"./assets/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)";
@@ -416,9 +416,56 @@ export const imageDefinitions = [
 	...rosterImageDefinitions,
 ];
 
+const SOUNDS = "./assets/sounds";
+
 /**
  * Sound assets loaded during game initialization.
  *
  * @type {readonly SoundDefinition[]}
  */
-export const soundDefinitions = [];
+export const soundDefinitions = [
+	{
+		name: SoundName.SwingLight,
+		path: `${SOUNDS}/swing_light_1.mp3`,
+		volume: 0.45,
+	},
+	{
+		name: SoundName.SwingHeavy,
+		path: `${SOUNDS}/swing_heavy_1.mp3`,
+		volume: 0.55,
+	},
+	{ name: SoundName.HitFlesh1, path: `${SOUNDS}/hit_flesh_1.mp3`, volume: 0.6 },
+	{ name: SoundName.HitFlesh2, path: `${SOUNDS}/hit_flesh_2.mp3`, volume: 0.6 },
+	{ name: SoundName.HitHeavy, path: `${SOUNDS}/hit_heavy_1.mp3`, volume: 0.7 },
+	{ name: SoundName.Block1, path: `${SOUNDS}/block_1.mp3`, volume: 0.55 },
+	{ name: SoundName.Block2, path: `${SOUNDS}/block_2.mp3`, volume: 0.55 },
+	{ name: SoundName.Block3, path: `${SOUNDS}/block_3.mp3`, volume: 0.55 },
+	{ name: SoundName.Block4, path: `${SOUNDS}/block_4.mp3`, volume: 0.55 },
+	{ name: SoundName.Parry, path: `${SOUNDS}/parry_1.mp3`, volume: 0.75 },
+	{
+		name: SoundName.FlaskOpen,
+		path: `${SOUNDS}/flask_open_1.mp3`,
+		volume: 0.5,
+	},
+	{ name: SoundName.Heal, path: `${SOUNDS}/heal_1.mp3`, volume: 0.45 },
+	{
+		name: SoundName.SoulPickup,
+		path: `${SOUNDS}/soul_pickup_1.mp3`,
+		volume: 0.35,
+		size: 3,
+	},
+	{ name: SoundName.UiTick, path: `${SOUNDS}/parry_1.mp3`, volume: 0.18 },
+	{ name: SoundName.UiConfirm, path: `${SOUNDS}/parry_1.mp3`, volume: 0.3 },
+	{
+		name: SoundName.MusicMenu,
+		path: `${SOUNDS}/menu_theme_loop_1.wav`,
+		volume: 0.35,
+		loop: true,
+	},
+	{
+		name: SoundName.MusicCombat,
+		path: `${SOUNDS}/main_theme_loop_1.wav`,
+		volume: 0.3,
+		loop: true,
+	},
+];

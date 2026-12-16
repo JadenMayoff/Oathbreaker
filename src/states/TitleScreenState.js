@@ -1,4 +1,5 @@
 import State from "@lib/State.js";
+import { MENU_TRACK } from "@src/config/sounds.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
 import { ImageName, StateName } from "@src/enums.js";
 import KnightPreview from "@src/ui/KnightPreview.js";
@@ -41,6 +42,7 @@ export default class TitleScreenState extends State {
 	enter(props) {
 		super.enter(props);
 		this.menu.reset();
+		this.game.music.play(MENU_TRACK);
 	}
 
 	/**
@@ -54,7 +56,7 @@ export default class TitleScreenState extends State {
 		this.knight.update(dt);
 		this.templar.update(dt);
 
-		const choice = this.menu.update(this.game.input);
+		const choice = this.menu.update(this.game.input, this.game.sounds);
 
 		if (choice === TitleOption.Begin) {
 			this.game.stateMachine.change(StateName.CharacterSelect);

@@ -32,6 +32,7 @@ export default class KnightTemplar extends Player {
 		this.stamina = this.maxStamina;
 		this.blockPushback = KNIGHT_TEMPLAR_BLOCK_PUSHBACK;
 		this.blockImage = ImageName.KnightTemplarBlock;
+		this.swingPitch = 0.85;
 		this.createStateMachine();
 	}
 

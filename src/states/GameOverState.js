@@ -15,6 +15,16 @@ export default class GameOverState extends State {
 	time = 0;
 
 	/**
+	 * Stops the combat music so the result lands in silence
+	 * @param {GameOverProps} props Whether the round was won.
+	 * @returns {void}
+	 */
+	enter(props) {
+		super.enter(props);
+		this.game.music.stop();
+	}
+
+	/**
 	 * @param {number} dt
 	 * @returns {void}
 	 */

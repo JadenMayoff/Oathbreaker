@@ -178,6 +178,13 @@ declare global {
 		align?: CanvasTextAlign;
 	};
 
+	/** A sound event: which files it picks from and how far its pitch wobbles */
+	type SoundCue = {
+		readonly names: readonly string[];
+		/** Playback speed range, [lowest, highest]. Below 1 is deeper and slower */
+		readonly pitch: readonly [number, number];
+	};
+
 	// Uncomment if you load lib/Matter.js in index.html.
 	// // biome-ignore lint/suspicious/noExplicitAny: this copy of Matter ships without types.
 	// const Matter: any;

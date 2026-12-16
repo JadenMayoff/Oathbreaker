@@ -1,6 +1,8 @@
 import Animation from "@lib/Animation.js";
 import Input from "@lib/Input.js";
 import Sprite from "@lib/Sprite.js";
+import { playCue } from "@src/audio.js";
+import { SWING_LIGHT } from "@src/config/sounds.js";
 import { Direction, PlayerStateName } from "@src/enums.js";
 import { loadStrip } from "@src/sprites.js";
 import PlayerState from "./PlayerState.js";
@@ -107,6 +109,21 @@ export default class PlayerAttackState extends PlayerState {
 
 		this.attack = attack;
 		this.animation = new Animation(frames, attack.frameInterval, 1);
+
+		this.playSwingSound();
+	}
+
+	/**
+	 * Whooshes the light swing. The second combo hit is a little higher.
+	 *
+	 * @returns {void}
+	 */
+	playSwingSound() {
+		playCue(
+			this.game.sounds,
+			SWING_LIGHT,
+			this.player.swingPitch * (1 + this.comboStep * 0.08),
+		);
 	}
 
 	/**

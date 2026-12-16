@@ -1,4 +1,7 @@
 import Input from "@lib/Input.js";
+import Sounds from "@lib/Sounds.js";
+import { playCue } from "@src/audio.js";
+import { UI_CONFIRM, UI_MOVE } from "@src/config/sounds.js";
 import { Colour, drawText } from "@src/ui/style.js";
 
 /**
@@ -24,12 +27,13 @@ export default class Menu {
 	}
 
 	/**
-	 * Moves the highlight and reports a pick
+	 * Moves the highlight and reports a pick, ticking on each move
 	 *
-	 * @param {Input} input
+	 * @param {Input} input Game input
+	 * @param {Sounds} sounds Game sounds
 	 * @returns {number | undefined} Index picked with Enter this frame, if any
 	 */
-	update(input) {
+	update(input, sounds) {
 		const count = this.options.length;
 
 		if (
@@ -37,12 +41,15 @@ export default class Menu {
 			input.isKeyPressed(Input.KEYS.ARROW_UP)
 		) {
 			this.selectedIndex = (this.selectedIndex - 1 + count) % count;
+			playCue(sounds, UI_MOVE);
 		} else if (
 			input.isKeyPressed(Input.KEYS.S) ||
 			input.isKeyPressed(Input.KEYS.ARROW_DOWN)
 		) {
 			this.selectedIndex = (this.selectedIndex + 1) % count;
+			playCue(sounds, UI_MOVE);
 		} else if (input.isKeyPressed(Input.KEYS.ENTER)) {
+			playCue(sounds, UI_CONFIRM);
 			return this.selectedIndex;
 		}
 
