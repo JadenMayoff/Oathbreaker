@@ -1,13 +1,13 @@
 # Final Project
 
-- [ ] Read the [project requirements](http://game.singh.gg/docs/project/requirements).
-- [ ] Replace the sample proposal below with the one for your game idea.
-- [ ] Submit your proposal by November 17 @ 23:59 and get it greenlit by Vik.
-- [ ] Place any assets in `assets/` and add them to `src/assets.js`.
-- [ ] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
-- [ ] Build one feature per branch, constantly referring to your contract to keep yourself on track.
-- [ ] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
-- [ ] Push the `slice` tag before class on December 8.
+- [x] Read the [project requirements](http://game.singh.gg/docs/project/requirements).
+- [x] Replace the sample proposal below with the one for your game idea.
+- [x] Submit your proposal by November 17 @ 23:59 and get it greenlit by Vik.
+- [x] Place any assets in `assets/` and add them to `src/assets.js`.
+- [x] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
+- [x] Build one feature per branch, constantly referring to your contract to keep yourself on track.
+- [x] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
+- [x] Push the `slice` tag before class on December 8.
 - [ ] Amend your contract and add the Playtest section by December 11.
 - [ ] Record your video in Teams and share it with Vik, fill in the Final evidence tab of the Contract Builder, download the itch.io build (see below), and upload to the game jam by December 17.
 - [ ] Good luck, you got this!
@@ -142,6 +142,9 @@ stateDiagram-v2
     Idle --> Attack: Player within attack range
     Attack --> Walk: Attack finishes
 
+    Attack --> Staggered: Attack parried
+    Staggered --> Idle: Stagger ends
+
     Idle --> Hurt: Takes damage
     Walk --> Hurt: Takes damage
     Attack --> Hurt: Attack interrupted
@@ -151,6 +154,7 @@ stateDiagram-v2
     Walk --> Dead: HP reaches 0
     Attack --> Dead: HP reaches 0
     Hurt --> Dead: HP reaches 0
+    Staggered --> Dead: HP reaches 0
 
     Dead --> [*]
 ```
@@ -161,9 +165,9 @@ stateDiagram-v2
 
 | Thing with types | Base class | Subclasses | What the base class shares |
 | --- | --- | --- | --- |
-| Playable character | `Player` | `Knight`, `KnightTemplar` | Movement, health, stamina, blocking, sprite-flipping, attack logic, and damage handling. Subclasses override stats and heavy-attack hitboxes. |
-| Enemy | `Enemy` | At least 2 enemy subclasses (names TBD) | Health, lane-tracking, movement, hurt logic, damage handling, and shared enemy state behaviour. |
-| Boss | `Enemy` (if inherited) | `DemonBoss` | Common enemy behaviour, with additional phase transitions, telegraphed attacks, and boss-specific stats. |
+| Playable character | `Player` | `Knight`, `KnightTemplar` | Movement, health, stamina, blocking, parrying, sprite-flipping, attack logic, and damage handling. Subclasses set their own stats, attack sets, and block images. |
+| Enemy | `Enemy` | `GreatswordSkeleton`, `ArmoredOrc`, `RosterEnemy` | Health, lane-slot steering, attacks, hurt and stagger logic, souls dropped, and shared enemy state behaviour. `RosterEnemy` builds the 21 wave enemies from config data. |
+| Boss | `Enemy` | `DemonBoss` | Common enemy behaviour, with additional phase transitions, telegraphed attacks, and boss-specific stats. |
 
 ## 🧵 Wireframes
 
@@ -191,7 +195,9 @@ and [Tiny RPG Character Asset Pack 02](https://zerie.itch.io/tiny-rpg-character-
 
 ### 🔊 Sounds
 
-- The sound effects and music come from [Dark Fantasy Souls-like](https://mauriciopazp.itch.io/dark-fantasy-soulslike-sfx-pack) by Mauricio Paz.
+- The music comes from [Dark Fantasy Souls-like](https://mauriciopazp.itch.io/dark-fantasy-soulslike-sfx-pack) by [Gomo Sounds](https://gomosounds.com). The pack's sounds are AI-generated.
+- The sound effects come from [Pixabay](https://pixabay.com/sound-effects/) under the [Pixabay Content License](https://pixabay.com/service/license-summary/), mostly by [Dragon Studio](https://pixabay.com/users/dragon-studio-38165424/).
+- Some sounds (enemy death, player hurt and death, guard break, and the UI sounds) are the sounds above played at a different pitch in code.
 
 ## 📦 Code Packages
 
