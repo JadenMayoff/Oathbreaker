@@ -170,8 +170,8 @@ export const FLAME_GOLEM_FLAME_BURST = {
 };
 
 /**
- * Phase 1 still uses only the punch. The eruption and the flame burst are
- * chosen once the later phases are wired.
+ * Phase 1 swing and the cooldown between any golem swing. Later phases
+ * pick among the punch, the eruption, and the flame burst.
  *
  * @type {EnemyAttackProfile}
  */

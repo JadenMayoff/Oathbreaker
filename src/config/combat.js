@@ -63,8 +63,12 @@ export const GREATSWORD_SKELETON_MAX_HEALTH = 4;
 export const GREATSWORD_SKELETON_SPEED = 60;
 export const ARMORED_ORC_MAX_HEALTH = 6;
 export const ARMORED_ORC_SPEED = 48;
-export const DEMON_BOSS_MAX_HEALTH = 10;
+export const DEMON_BOSS_MAX_HEALTH = 60;
 export const DEMON_BOSS_SPEED = 36;
+/** Walk speed from phase 2 on. */
+export const DEMON_BOSS_PHASE_2_SPEED = 54;
+/** Whole-number draw scale. The hitbox reach uses the same multiple. */
+export const DEMON_BOSS_SCALE = 3;
 
 export const DEBUG_HIT_DAMAGE = 1;
 export const DAMAGE_COOLDOWN = 0.45;
