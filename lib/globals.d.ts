@@ -1,3 +1,4 @@
+import type Camera from "./Camera.js";
 import type Canvas from "./Canvas.js";
 import type Debug from "./Debug.js";
 import type Fonts from "./Fonts.js";
@@ -33,6 +34,7 @@ declare global {
 		readonly input: Input;
 		readonly particles: ParticleSystem;
 		readonly screenShake: ScreenShake;
+		readonly camera: Camera;
 		readonly fonts: Fonts;
 		readonly images: Images;
 		readonly sounds: Sounds;
@@ -49,6 +51,8 @@ declare global {
 
 	type GameOptions = {
 		readonly afterUpdate?: (services: GameServices) => void;
+		/** World scale used by the follow camera. Defaults to 1. */
+		readonly cameraZoom?: number;
 	};
 
 	/** A font asset loaded by the game font service. */

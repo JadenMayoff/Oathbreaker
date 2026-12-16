@@ -2,6 +2,9 @@
 export const CANVAS_WIDTH = 640;
 export const CANVAS_HEIGHT = 360;
 
+// Arena follow camera. 2 keeps pixel art on a whole-pixel grid.
+export const CAMERA_ZOOM = 2;
+
 // Set to true for pixel-art games so sprites stay crisp when the canvas scales.
 export const PIXEL_ART = true;
 

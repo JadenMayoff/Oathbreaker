@@ -15,7 +15,12 @@ import {
 	imageDefinitions,
 	soundDefinitions,
 } from "./assets.js";
-import { CANVAS_HEIGHT, CANVAS_WIDTH, PIXEL_ART } from "./config.js";
+import {
+	CAMERA_ZOOM,
+	CANVAS_HEIGHT,
+	CANVAS_WIDTH,
+	PIXEL_ART,
+} from "./config.js";
 import { StateName } from "./enums.js";
 import CharacterSelectState from "./states/CharacterSelectState.js";
 import GameOverState from "./states/GameOverState.js";
@@ -28,6 +33,7 @@ const game = new Game(
 	fontDefinitions,
 	imageDefinitions,
 	soundDefinitions,
+	{ cameraZoom: CAMERA_ZOOM },
 );
 
 game.addState(StateName.TitleScreen, TitleScreenState);
