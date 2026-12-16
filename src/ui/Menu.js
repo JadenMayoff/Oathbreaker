@@ -26,7 +26,7 @@ export default class Menu {
 	/**
 	 * Moves the highlight and reports a pick
 	 *
-	 * @param {Input} input 
+	 * @param {Input} input
 	 * @returns {number | undefined} Index picked with Enter this frame, if any
 	 */
 	update(input) {

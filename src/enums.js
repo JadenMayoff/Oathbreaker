@@ -238,6 +238,4 @@ export const ScriptedEnemyId = {
 	ArmoredOrc: "armored-orc",
 };
 
-
-
 export const SoundName = {};

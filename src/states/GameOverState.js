@@ -1,7 +1,8 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
-import { StateName } from "@src/enums.js";
+import { ImageName, StateName } from "@src/enums.js";
+import { Colour, drawBackdrop, drawText } from "@src/ui/style.js";
 
 /**
  * Shows how the round ended. Enter returns to the title, and R retries
@@ -10,12 +11,17 @@ import { StateName } from "@src/enums.js";
  * @extends {State<GameOverProps>}
  */
 export default class GameOverState extends State {
+	/** @type {number} Seconds this screen has been open, for the backdrop drift */
+	time = 0;
+
 	/**
-	 * @param {number} _dt Elapsed seconds.
+	 * @param {number} dt
 	 * @returns {void}
 	 */
-	update(_dt) {
+	update(dt) {
 		const { input, stateMachine } = this.game;
+
+		this.time += dt;
 
 		if (input.isKeyPressed(Input.KEYS.ENTER)) {
 			stateMachine.change(StateName.TitleScreen);
@@ -25,26 +31,36 @@ export default class GameOverState extends State {
 	}
 
 	/**
-	 * @param {CanvasRenderingContext2D} context Rendering context
+	 * @param {CanvasRenderingContext2D} context
 	 * @returns {void}
 	 */
 	render(context) {
 		const isVictory = this.props?.isVictory ?? false;
 
-		context.textAlign = "center";
-		context.fillStyle = isVictory ? "#f2d48a" : "#c0392b";
-		context.font = "40px sans-serif";
-		context.fillText(
+		drawBackdrop(context, this.game.images.get(ImageName.Courtyard), this.time);
+
+		drawText(
+			context,
 			isVictory ? "Victory" : "You Died",
 			CANVAS_WIDTH / 2,
 			CANVAS_HEIGHT / 2,
+			{ size: 56, colour: isVictory ? Colour.Gold : Colour.Blood },
 		);
-		context.fillStyle = "white";
-		context.font = "16px sans-serif";
-		context.fillText(
-			"Enter to return to the title   R to retry",
+		drawText(
+			context,
+			isVictory
+				? "The courtyard is yours. They paid for breaking their oath"
+				: "The oathbreakers go unpunished.",
 			CANVAS_WIDTH / 2,
-			CANVAS_HEIGHT - 40,
+			CANVAS_HEIGHT / 2 + 30,
+			{ size: 14, colour: Colour.Dim },
+		);
+		drawText(
+			context,
+			"Enter to return to the title    R to retry",
+			CANVAS_WIDTH / 2,
+			CANVAS_HEIGHT - 30,
+			{ size: 14 },
 		);
 	}
 }

@@ -37,8 +37,8 @@ export default class KnightPreview {
 	 * Draws the current frame with its feet at the given point.
 	 *
 	 * @param {CanvasRenderingContext2D} context Rendering context
-	 * @param {number} centerX 
-	 * @param {number} feetY 
+	 * @param {number} centerX
+	 * @param {number} feetY
 	 * @param {number} scale Whole-number scale, to keep pixels crisp
 	 * @param {boolean} [isMirrored=false] Whether the knight faces left
 	 * @returns {void}

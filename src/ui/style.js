@@ -65,7 +65,9 @@ export function drawText(context, text, x, y, style = {}) {
  */
 export function drawBackdrop(context, painting, time) {
 	const travel = painting.width - CANVAS_WIDTH;
-	const x = Math.round((travel / 2) * (1 + Math.sin(time * BACKDROP_DRIFT_SPEED)));
+	const x = Math.round(
+		(travel / 2) * (1 + Math.sin(time * BACKDROP_DRIFT_SPEED)),
+	);
 	const y = Math.round((painting.height - CANVAS_HEIGHT) / 2);
 
 	painting.render(context, -x, -y);

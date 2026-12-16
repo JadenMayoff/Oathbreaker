@@ -8,6 +8,7 @@ import {
 } from "@src/config/upgrades.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
 import { UpgradeName } from "@src/enums.js";
+import { uiFont } from "@src/ui/style.js";
 
 /**
  * One row in the shrine menu.
@@ -172,12 +173,12 @@ export default class UpgradeShopState extends State {
 
 		context.textAlign = "center";
 		context.fillStyle = "#f2d48a";
-		context.font = "24px sans-serif";
+		context.font = uiFont(24);
 		context.fillText("Soul Shrine", CANVAS_WIDTH / 2, 58);
-		context.font = "14px sans-serif";
+		context.font = uiFont(14);
 		context.fillText(`Souls ${player.souls}`, CANVAS_WIDTH / 2, 82);
 
-		context.font = "18px sans-serif";
+		context.font = uiFont(18);
 		OFFERS.forEach((offer, index) => {
 			const marker = index === this.selectedIndex ? ">" : " ";
 			context.fillStyle = index === this.selectedIndex ? "#f2d48a" : "white";
@@ -188,7 +189,7 @@ export default class UpgradeShopState extends State {
 			);
 		});
 
-		context.font = "14px sans-serif";
+		context.font = uiFont(14);
 		context.fillStyle = "#e07a7a";
 		context.fillText(this.notice, CANVAS_WIDTH / 2, 268);
 

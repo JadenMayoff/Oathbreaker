@@ -24,15 +24,12 @@ export default class TitleScreenState extends State {
 	time = 0;
 
 	/**
-	 * @param {GameServices} game 
+	 * @param {GameServices} game
 	 */
 	constructor(game) {
 		super(game);
 		this.knight = new KnightPreview(game.images, ImageName.KnightIdle);
-		this.templar = new KnightPreview(
-			game.images,
-			ImageName.KnightTemplarIdle,
-		);
+		this.templar = new KnightPreview(game.images, ImageName.KnightTemplarIdle);
 	}
 
 	/**
@@ -67,7 +64,7 @@ export default class TitleScreenState extends State {
 	}
 
 	/**
-	 * @param {CanvasRenderingContext2D} context 
+	 * @param {CanvasRenderingContext2D} context
 	 * @returns {void}
 	 */
 	render(context) {
@@ -82,7 +79,7 @@ export default class TitleScreenState extends State {
 		});
 		drawText(
 			context,
-			"Hold the courtyard. Break the oath.",
+			"Hold the courtyard. Make them pay for their broken oath.",
 			CANVAS_WIDTH / 2,
 			138,
 			{ size: 14, colour: Colour.Dim },

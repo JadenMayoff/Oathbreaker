@@ -4,6 +4,7 @@ import Vector from "@lib/Vector.js";
 import { SHOP_DRAW_HEIGHT, SHOP_DRAW_WIDTH } from "@src/config/upgrades.js";
 import { CAMERA_ZOOM } from "@src/config.js";
 import { ImageName } from "@src/enums.js";
+import { uiFont } from "@src/ui/style.js";
 
 /** Source size of assets/shop.png. */
 const SOURCE_WIDTH = 1024;
@@ -238,7 +239,7 @@ export default class SoulShrine {
 		context.save();
 		context.translate(x, y);
 		context.scale(1 / CAMERA_ZOOM, 1 / CAMERA_ZOOM);
-		context.font = "12px sans-serif";
+		context.font = uiFont(12);
 		context.textAlign = "center";
 		context.fillStyle = "#14110f";
 		context.fillText("[E] Shop", 1, 1);

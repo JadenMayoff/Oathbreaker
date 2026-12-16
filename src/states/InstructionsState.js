@@ -64,7 +64,7 @@ export default class InstructionsState extends State {
 
 	/**
 	 * Draws the controls on the left and the goal on the right
-	 * @param {CanvasRenderingContext2D} context 
+	 * @param {CanvasRenderingContext2D} context
 	 * @returns {void}
 	 */
 	render(context) {
