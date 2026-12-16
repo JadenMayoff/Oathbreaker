@@ -81,6 +81,8 @@ export const ImageName = {
 	GreatswordSkeletonAttack: "greatsword-skeleton-attack",
 	ArmoredOrcAttack: "armored-orc-attack",
 	DemonBossAttack: "demon-boss-attack",
+	DemonBossEruption: "demon-boss-eruption",
+	DemonBossFlame: "demon-boss-flame",
 	BatFlying: "bat-flying",
 	BatHurt: "bat-hurt",
 	BatDeath: "bat-death",
