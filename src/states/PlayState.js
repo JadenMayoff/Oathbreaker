@@ -151,6 +151,16 @@ export default class PlayState extends State {
 	}
 
 	/**
+	 * Turns the follow camera off so the next screen draws full frame.
+	 *
+	 * @returns {void}
+	 */
+	exit() {
+		this.game.camera.deactivate();
+		super.exit();
+	}
+
+	/**
 	 * Updates the cast, then lets the knight's swing hit enemies.
 	 * F applies a test hit so hurt and death can be seen.
 	 *
@@ -504,8 +514,16 @@ export default class PlayState extends State {
 			return;
 		}
 
+		this.game.camera.follow(
+			player.position.x + FRAME_SIZE / 2,
+			player.position.y + FRAME_SIZE / 2,
+			CANVAS_WIDTH,
+			CANVAS_HEIGHT,
+		);
+
 		context.save();
 		this.game.screenShake.apply(context);
+		this.game.camera.apply(context);
 		this.renderBackground(context);
 
 		/** @type {Array<Actor | SoulShrine>} */
