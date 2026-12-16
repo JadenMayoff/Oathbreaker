@@ -2,6 +2,7 @@ import { isAABBCollision } from "@lib/Collision.js";
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
 import Vector from "@lib/Vector.js";
+import { playCue } from "@src/audio.js";
 import {
 	DEBUG_HIT_DAMAGE,
 	DEMON_BOSS_ADD_CAP,
@@ -27,6 +28,18 @@ import {
 	PLAYER_HURT_SHAKE,
 	PLAYER_HURT_SPARKS,
 } from "@src/config/juice.js";
+import {
+	BLOCK,
+	COMBAT_TRACK,
+	ENEMY_DEATH,
+	GUARD_BREAK,
+	HIT_FLESH,
+	HIT_HEAVY,
+	PARRY,
+	PLAYER_DEATH,
+	PLAYER_HURT,
+	SOUL_PICKUP,
+} from "@src/config/sounds.js";
 import { SHRINE_X, SHRINE_Y } from "@src/config/upgrades.js";
 import {
 	BOSS_ADD_IDS,
@@ -152,6 +165,7 @@ export default class PlayState extends State {
 
 		this.roundEndTimer = 0;
 		this.hitStop = 0;
+		this.game.music.play(COMBAT_TRACK);
 		this.souls = [];
 		this.shop = undefined;
 		this.waveIndex = 0;
@@ -599,6 +613,16 @@ export default class PlayState extends State {
 				continue;
 			}
 
+			playCue(this.game.sounds, HIT_FLESH);
+
+			if (isHeavy) {
+				playCue(this.game.sounds, HIT_HEAVY);
+			}
+
+			if (enemy.isDead) {
+				playCue(this.game.sounds, ENEMY_DEATH);
+			}
+
 			this.burst(
 				enemy,
 				player.position,
@@ -654,27 +678,38 @@ export default class PlayState extends State {
 	 * @param {AttackDefinition} attack
 	 */
 	playHitFeedback(result, player, enemy, attack) {
+		const { sounds } = this.game;
+
 		switch (result) {
 			case HitResult.Parried:
+				playCue(sounds, PARRY);
 				this.burst(player, enemy.position, PARRY_SPARKS);
 				this.shake(PARRY_SHAKE);
 				this.hitStop = PARRY_HIT_STOP;
 				break;
 			case HitResult.Blocked:
+				playCue(sounds, BLOCK);
 				this.burst(player, enemy.position, BLOCK_SPARKS, true);
 				this.shake(BLOCK_SHAKE);
 				break;
 			case HitResult.GuardBroken:
+				playCue(sounds, GUARD_BREAK);
+				playCue(sounds, PLAYER_HURT);
 				this.burst(player, enemy.position, BLOCK_SPARKS, true);
 				this.burst(player, enemy.position, PLAYER_HURT_SPARKS);
 				this.shake(GUARD_BREAK_SHAKE);
 				break;
 			case HitResult.Hit:
+				playCue(sounds, PLAYER_HURT);
 				this.burst(player, enemy.position, PLAYER_HURT_SPARKS);
 				this.shake(PLAYER_HURT_SHAKE, attack.damage);
 				break;
 			default:
 				break;
+		}
+
+		if (player.isDead) {
+			playCue(sounds, PLAYER_DEATH);
 		}
 	}
 
@@ -759,6 +794,7 @@ export default class PlayState extends State {
 			}
 
 			player.addSouls(soul.value);
+			playCue(this.game.sounds, SOUL_PICKUP);
 			return false;
 		});
 	}

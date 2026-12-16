@@ -1,5 +1,7 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
+import { playCue } from "@src/audio.js";
+import { SHOP_BUY, UI_MOVE, UI_REFUSE } from "@src/config/sounds.js";
 import {
 	ATTACK_COST,
 	FLASK_COST,
@@ -150,11 +152,13 @@ export default class UpgradeShopState extends State {
 
 		if (reason) {
 			this.notice = reason;
+			playCue(this.game.sounds, UI_REFUSE);
 			return;
 		}
 
 		offer.apply(player);
 		this.notice = "";
+		playCue(this.game.sounds, SHOP_BUY);
 	}
 
 	/**

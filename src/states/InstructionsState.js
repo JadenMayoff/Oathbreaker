@@ -1,5 +1,7 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
+import { playCue } from "@src/audio.js";
+import { MENU_TRACK, UI_CONFIRM } from "@src/config/sounds.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
 import { ImageName, StateName } from "@src/enums.js";
 import { Colour, drawBackdrop, drawText } from "@src/ui/style.js";
@@ -44,6 +46,16 @@ export default class InstructionsState extends State {
 	/** @type {number} Seconds this screen has been open, for the backdrop drift */
 	time = 0;
 
+	/**
+	 * Keeps the menu theme going
+	 * @param {unknown} props Transition data
+	 * @returns {void}
+	 */
+	enter(props) {
+		super.enter(props);
+		this.game.music.play(MENU_TRACK);
+	}
+
 	/** Returns to the title on Escape or Enter
 	 *
 	 * @param {number} dt Elapsed seconds
@@ -58,6 +70,7 @@ export default class InstructionsState extends State {
 			input.isKeyPressed(Input.KEYS.ESCAPE) ||
 			input.isKeyPressed(Input.KEYS.ENTER)
 		) {
+			playCue(this.game.sounds, UI_CONFIRM);
 			stateMachine.change(StateName.TitleScreen);
 		}
 	}

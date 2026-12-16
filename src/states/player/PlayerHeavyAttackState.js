@@ -1,3 +1,5 @@
+import { playCue } from "@src/audio.js";
+import { SWING_HEAVY } from "@src/config/sounds.js";
 import PlayerAttackState from "./PlayerAttackState.js";
 
 /**
@@ -24,6 +26,15 @@ export default class PlayerHeavyAttackState extends PlayerAttackState {
 	/** @returns {boolean} Always false: the heavy strike ends the combo. */
 	canQueueCombo() {
 		return false;
+	}
+
+	/**
+	 * Whooshes the heavy swing instead of the light one.
+	 *
+	 * @returns {void}
+	 */
+	playSwingSound() {
+		playCue(this.game.sounds, SWING_HEAVY, this.player.swingPitch);
 	}
 
 	/**

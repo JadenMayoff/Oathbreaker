@@ -1,11 +1,13 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
+import { playCue } from "@src/audio.js";
 import {
 	KNIGHT_MAX_HEALTH,
 	KNIGHT_MAX_STAMINA,
 	KNIGHT_TEMPLAR_MAX_HEALTH,
 	KNIGHT_TEMPLAR_MAX_STAMINA,
 } from "@src/config/combat.js";
+import { MENU_TRACK, UI_CONFIRM, UI_MOVE } from "@src/config/sounds.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
 import { CharacterName, ImageName, StateName } from "@src/enums.js";
 import KnightPreview from "@src/ui/KnightPreview.js";
@@ -24,15 +26,15 @@ const CHOICES = [
 		name: CharacterName.KnightTemplar,
 		label: "Knight Templar",
 		image: ImageName.KnightTemplarIdle,
-		blurb: "Heavy cleave strikes both sides",
+		blurb: "Tall overhead cleave, heavy armour",
 		stats: `${KNIGHT_TEMPLAR_MAX_HEALTH} health   ${KNIGHT_TEMPLAR_MAX_STAMINA} stamina`,
 	},
 ];
 
-/** Centre X of each knight, matching CHOICES */
+/** Centre X of each knight, matching CHOICES. */
 const PREVIEW_X = [200, 440];
 
-/** Opacity of the knight that is not chosen */
+/** Opacity of the knight that is not chosen. */
 const UNSELECTED_ALPHA = 0.35;
 
 /**
@@ -44,11 +46,11 @@ export default class CharacterSelectState extends State {
 	/** @type {number} */
 	selectedIndex = 0;
 
-	/** @type {number} Seconds this screen has been open, for the backdrop drift */
+	/** @type {number} Seconds this screen has been open, for the backdrop drift. */
 	time = 0;
 
 	/**
-	 * @param {GameServices} game
+	 * @param {GameServices} game Shared game services.
 	 */
 	constructor(game) {
 		super(game);
@@ -58,24 +60,26 @@ export default class CharacterSelectState extends State {
 	}
 
 	/**
-	 * Starts on the default knight each time the screen opens
+	 * Starts on the default knight each time the screen opens, and keeps the
+	 * menu theme going.
 	 *
-	 * @param {unknown} props Transition data.
+	 * @param {unknown} props Transition data
 	 * @returns {void}
 	 */
 	enter(props) {
 		super.enter(props);
 		this.selectedIndex = 0;
+		this.game.music.play(MENU_TRACK);
 	}
 
 	/**
-	 * Changes the highlighted knight, starts the arena, or returns to the title
+	 * Changes the highlighted knight, starts the arena, or returns to the title.
 	 *
 	 * @param {number} dt
 	 * @returns {void}
 	 */
 	update(dt) {
-		const { input, stateMachine } = this.game;
+		const { input, sounds, stateMachine } = this.game;
 
 		this.time += dt;
 
@@ -87,28 +91,44 @@ export default class CharacterSelectState extends State {
 			input.isKeyPressed(Input.KEYS.ARROW_LEFT) ||
 			input.isKeyPressed(Input.KEYS.A)
 		) {
-			this.selectedIndex =
-				(this.selectedIndex - 1 + CHOICES.length) % CHOICES.length;
+			this.select((this.selectedIndex - 1 + CHOICES.length) % CHOICES.length);
 		} else if (
 			input.isKeyPressed(Input.KEYS.ARROW_RIGHT) ||
 			input.isKeyPressed(Input.KEYS.D)
 		) {
-			this.selectedIndex = (this.selectedIndex + 1) % CHOICES.length;
+			this.select((this.selectedIndex + 1) % CHOICES.length);
 		} else if (input.isKeyPressed(Input.KEYS[1])) {
-			this.selectedIndex = 0;
+			this.select(0);
 		} else if (input.isKeyPressed(Input.KEYS[2])) {
-			this.selectedIndex = 1;
+			this.select(1);
 		} else if (input.isKeyPressed(Input.KEYS.ENTER)) {
+			playCue(sounds, UI_CONFIRM);
 			stateMachine.change(StateName.Play, {
 				character: CHOICES[this.selectedIndex].name,
 			});
 		} else if (input.isKeyPressed(Input.KEYS.ESCAPE)) {
+			playCue(sounds, UI_CONFIRM);
 			stateMachine.change(StateName.TitleScreen);
 		}
 	}
 
 	/**
-	 * Draws both knights, brightening the chosen one.
+	 * Highlights a knight, ticking only when the choice actually changes
+	 *
+	 * @param {number} index Knight to highlight
+	 * @returns {void}
+	 */
+	select(index) {
+		if (index === this.selectedIndex) {
+			return;
+		}
+
+		this.selectedIndex = index;
+		playCue(this.game.sounds, UI_MOVE);
+	}
+
+	/**
+	 * Draws both knights, brightening the chosen one
 	 *
 	 * @param {CanvasRenderingContext2D} context
 	 * @returns {void}

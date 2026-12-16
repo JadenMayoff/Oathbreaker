@@ -1,5 +1,6 @@
 import Input from "@lib/Input.js";
 import StateMachine from "@lib/StateMachine.js";
+import { playCue } from "@src/audio.js";
 import { KNIGHT_ATTACKS } from "@src/config/attacks.js";
 import {
 	BLINK_INTERVAL,
@@ -18,6 +19,7 @@ import {
 	STAMINA_REGEN,
 	STAMINA_REGEN_DELAY,
 } from "@src/config/combat.js";
+import { FLASK_OPEN, HEAL } from "@src/config/sounds.js";
 import {
 	ATTACK_COST,
 	ATTACK_GAIN,
@@ -141,6 +143,9 @@ export default class Player extends Actor {
 
 	/** @type {string} */
 	blockImage = ImageName.KnightBlock;
+
+	/** @type {number} Pitch multiplier for this class's swing sounds. Below 1 sounds heavier. */
+	swingPitch = 1;
 
 	/** @type {boolean} Set by the block state while the shield is up. */
 	isBlocking = false;
@@ -375,6 +380,8 @@ export default class Player extends Actor {
 		this.flasks -= 1;
 		this.health = Math.min(this.maxHealth, this.health + this.flaskHeal);
 		this.healFlash = HEAL_FLASH_DURATION;
+		playCue(this.services.sounds, FLASK_OPEN);
+		playCue(this.services.sounds, HEAL);
 	}
 
 	/**

@@ -241,4 +241,22 @@ export const ScriptedEnemyId = {
 	ArmoredOrc: "armored-orc",
 };
 
-export const SoundName = {};
+export const SoundName = {
+	SwingLight: "swing-light",
+	SwingHeavy: "swing-heavy",
+	HitFlesh1: "hit-flesh-1",
+	HitFlesh2: "hit-flesh-2",
+	HitHeavy: "hit-heavy",
+	Block1: "block-1",
+	Block2: "block-2",
+	Block3: "block-3",
+	Block4: "block-4",
+	Parry: "parry",
+	FlaskOpen: "flask-open",
+	Heal: "heal",
+	SoulPickup: "soul-pickup",
+	UiTick: "ui-tick",
+	UiConfirm: "ui-confirm",
+	MusicMenu: "music-menu",
+	MusicCombat: "music-combat",
+};
