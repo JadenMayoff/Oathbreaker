@@ -4,13 +4,13 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
 import { StateName } from "@src/enums.js";
 
 /**
- * Shows the title until the player starts the game or opens the instructions.
+ * Shows the title until the player starts the game or opens the instructions
  *
  * @extends {State<unknown>}
  */
 export default class TitleScreenState extends State {
 	/**
-	 * @param {number} _dt Elapsed seconds.
+	 * @param {number} _dt Elapsed seconds
 	 * @returns {void}
 	 */
 	update(_dt) {
@@ -24,7 +24,7 @@ export default class TitleScreenState extends State {
 	}
 
 	/**
-	 * @param {CanvasRenderingContext2D} context Rendering context.
+	 * @param {CanvasRenderingContext2D} context Rendering context
 	 * @returns {void}
 	 */
 	render(context) {

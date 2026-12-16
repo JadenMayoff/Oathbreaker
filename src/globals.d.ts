@@ -118,6 +118,29 @@ declare global {
 		blocks: (box: CollisionRectangle) => boolean;
 	};
 
+	/** How one burst of impact sparks looks and moves. Very juicy stuff */
+	type SparkStyle = {
+		readonly count: number;
+		readonly colours: readonly ParticleColour[];
+		/** Pixels per second, [slowest, fastest]. */
+		readonly speed: readonly [number, number];
+		/** Largest vertical speed either way, for directional bursts. */
+		readonly spread: number;
+		/** Seconds each spark lives while fading out. */
+		readonly lifetime: number;
+		readonly radius: number;
+		/** Downward pull in pixels per second squared. */
+		readonly gravity: number;
+		/** Whether sparks fly every way instead of away from the hit. */
+		readonly isRadial?: boolean;
+	};
+
+	/** One screen shake: how long it lasts and how far it starts. Some good juice here */
+	type ShakePreset = {
+		readonly duration: number;
+		readonly magnitude: number;
+	};
+
 	// Uncomment if you load lib/Matter.js in index.html.
 	// // biome-ignore lint/suspicious/noExplicitAny: this copy of Matter ships without types.
 	// const Matter: any;

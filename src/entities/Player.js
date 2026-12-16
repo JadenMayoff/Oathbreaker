@@ -190,6 +190,7 @@ export default class Player extends Actor {
 		this.heavyCooldown = Math.max(0, this.heavyCooldown - dt);
 		this.healFlash = Math.max(0, this.healFlash - dt);
 		this.parryLockout = Math.max(0, this.parryLockout - dt);
+		this.updateHitFlash(dt);
 		this.updateStamina(dt);
 		this.tryDrinkFlask();
 		this.stateMachine.update(dt);
@@ -266,10 +267,10 @@ export default class Player extends Actor {
 	 * fresh press parries and staggers an attacker when raised shield is facing attacker
 	 * otherwise it blocks attack and uses stamina
 	 *
-	 * @param {number} amount Damage amount.
-	 * @param {Vector} sourcePosition Position the hit came from.
-	 * @param {Enemy} [attacker] Enemy that swung, so parry can stagger it.
-	 * @returns {string} HitResult describing what happened.
+	 * @param {number} amount Damage amount
+	 * @param {Vector} sourcePosition Position the hit came from
+	 * @param {Enemy} [attacker] Enemy that swung, so parry can stagger it
+	 * @returns {string} HitResult describing what happened
 	 */
 	takeDamage(amount, sourcePosition, attacker) {
 		if (this.isDead || this.damageCooldown > 0) {
@@ -312,6 +313,7 @@ export default class Player extends Actor {
 
 		this.health = nextHealth;
 		this.damageCooldown = DAMAGE_COOLDOWN;
+		this.flash();
 
 		if (this.health === 0) {
 			this.stateMachine.change(PlayerStateName.Death, {});
@@ -323,9 +325,9 @@ export default class Player extends Actor {
 	}
 
 	/**
-	 * Adds souls from a collected drop.
+	 * Adds souls from a collected drop
 	 *
-	 * @param {number} amount Souls to add.
+	 * @param {number} amount Souls to add
 	 * @returns {void}
 	 */
 	addSouls(amount) {
@@ -334,7 +336,7 @@ export default class Player extends Actor {
 
 	/**
 	 * Spends one flask to restore health. A press at full health, with no
-	 * flasks, or after death is ignored and the flask is kept.
+	 * flasks, or after death is ignored and the flask is kept
 	 *
 	 * @returns {void}
 	 */
@@ -355,18 +357,18 @@ export default class Player extends Actor {
 	/**
 	 * Returns a swing's damage plus the bonus from upgrades.
 	 *
-	 * @param {AttackDefinition} attack Swing being resolved.
-	 * @returns {number} Damage dealt to an enemy.
+	 * @param {AttackDefinition} attack Swing being resolved
+	 * @returns {number} Damage dealt to an enemy
 	 */
 	getAttackDamage(attack) {
 		return attack.damage + this.attackDamageBonus;
 	}
 
 	/**
-	 * Removes souls when the wallet can cover a price.
+	 * Removes souls when the wallet can cover a price
 	 *
-	 * @param {number} cost Souls to spend.
-	 * @returns {boolean} Whether the purchase was paid.
+	 * @param {number} cost Souls to spend
+	 * @returns {boolean} Whether the purchase was paid
 	 */
 	trySpendSouls(cost) {
 		if (this.souls < cost) {
@@ -378,9 +380,9 @@ export default class Player extends Actor {
 	}
 
 	/**
-	 * Raises max health and current health by one.
+	 * Raises max health and current health by one
 	 *
-	 * @returns {boolean} Whether the purchase was paid.
+	 * @returns {boolean} Whether the purchase was paid
 	 */
 	upgradeMaxHealth() {
 		if (!this.trySpendSouls(MAX_HP_COST)) {
@@ -393,9 +395,9 @@ export default class Player extends Actor {
 	}
 
 	/**
-	 * Adds one point of damage to every swing.
+	 * Adds one point of damage to every swing
 	 *
-	 * @returns {boolean} Whether the purchase was paid.
+	 * @returns {boolean} Whether the purchase was paid
 	 */
 	upgradeAttack() {
 		if (!this.trySpendSouls(ATTACK_COST)) {
@@ -407,9 +409,9 @@ export default class Player extends Actor {
 	}
 
 	/**
-	 * Shortens the heavy attack, and trims any cooldown already running.
+	 * Shortens the heavy attack, and trims any cooldown already running
 	 *
-	 * @returns {boolean} Whether the purchase was paid.
+	 * @returns {boolean} Whether the purchase was paid
 	 */
 	upgradeHeavyCooldown() {
 		if (
@@ -430,7 +432,7 @@ export default class Player extends Actor {
 	/**
 	 * Adds one flask.
 	 *
-	 * @returns {boolean} Whether the purchase was paid.
+	 * @returns {boolean} Whether the purchase was paid
 	 */
 	upgradeFlask() {
 		if (!this.trySpendSouls(FLASK_COST)) {

@@ -131,6 +131,7 @@ export default class Enemy extends Actor {
 	 * @returns {void}
 	 */
 	update(dt) {
+		this.updateHitFlash(dt);
 		this.damageCooldown = Math.max(0, this.damageCooldown - dt);
 		this.attackCooldown = Math.max(0, this.attackCooldown - dt);
 		this.stateMachine.update(dt);
@@ -140,14 +141,14 @@ export default class Enemy extends Actor {
 	 * Applies damage and pushes the enemy away from the hit. At zero health
 	 * the death strip holds. Staggered enemy takes more danage
 	 *
-	 * @param {number} amount Damage amount.
-	 * @param {Vector} sourcePosition Position the hit came from.
-	 * @param {number} [knockback=KNOCKBACK_DISTANCE] Pixels to slide away.
-	 * @returns {void}
+	 * @param {number} amount Damage amount
+	 * @param {Vector} sourcePosition Position the hit came from
+	 * @param {number} [knockback=KNOCKBACK_DISTANCE] Pixels to slide away
+	 * @returns {boolean} if the hit did dmg
 	 */
 	takeDamage(amount, sourcePosition, knockback = KNOCKBACK_DISTANCE) {
 		if (this.isDead || this.damageCooldown > 0) {
-			return;
+			return false;
 		}
 
 		const isStaggered = this.state instanceof EnemyStaggeredState;
@@ -155,25 +156,26 @@ export default class Enemy extends Actor {
 		const nextHealth = Math.max(0, this.health - damage);
 
 		if (nextHealth === this.health) {
-			return;
+			return false;
 		}
 
 		this.health = nextHealth;
 		this.damageCooldown = ENEMY_DAMAGE_COOLDOWN;
+		this.flash();
 
 		if (this.health === 0) {
 			this.stateMachine.change(EnemyStateName.Death, {});
-			return;
+			return true;
 		}
 
-		if (isStaggered) {
-			return;
+		if (!isStaggered) {
+			this.stateMachine.change(EnemyStateName.Hurt, {
+				sourcePosition,
+				knockback,
+			});
 		}
 
-		this.stateMachine.change(EnemyStateName.Hurt, {
-			sourcePosition,
-			knockback,
-		});
+		return true;
 	}
 
 	/**
@@ -186,6 +188,7 @@ export default class Enemy extends Actor {
 			return;
 		}
 
+		this.flash();
 		this.stateMachine.change(EnemyStateName.Staggered, { sourcePosition });
 	}
 

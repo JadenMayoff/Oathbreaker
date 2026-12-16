@@ -36,9 +36,9 @@ import UpgradeShopState from "@src/states/UpgradeShopState.js";
 /**
  * Builds the knight chosen on the select screen.
  *
- * @param {GameServices} services Browser and game services.
- * @param {string} character CharacterName value.
- * @returns {Player} The spawned knight.
+ * @param {GameServices} services Browser and game services
+ * @param {string} character CharacterName value
+ * @returns {Player} The spawned knight
  */
 function createPlayer(services, character) {
 	if (character === CharacterName.KnightTemplar) {
@@ -73,9 +73,9 @@ export default class PlayState extends State {
 	roundEndTimer = 0;
 
 	/**
-	 * Spawns the chosen knight and the lane cast, and lists debug values.
+	 * Spawns the chosen knight and the lane cast, and lists debug values
 	 *
-	 * @param {PlayStateProps} props Chosen character.
+	 * @param {PlayStateProps} props Chosen character
 	 * @returns {void}
 	 */
 	enter(props) {
