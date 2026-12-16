@@ -929,8 +929,8 @@ export default class PlayState extends State {
 
 	/**
 	 * Draws the wave number during combat, with the spawn time while enemies
-	 * are still due, and the break countdown with the skip hint while the
-	 * next wave is waiting.
+	 * are still due, the boss health and phase during the golem fight, and
+	 * the break countdown with the skip hint while the next wave is waiting.
 	 *
 	 * @param {CanvasRenderingContext2D} context Rendering context.
 	 * @param {Player} player Knight whose clear leaves this line for the victory prompt.
@@ -959,6 +959,11 @@ export default class PlayState extends State {
 			return;
 		}
 
+		if (this.wavePhase === WavePhase.Boss) {
+			this.renderBossStatus(context, x, y, style);
+			return;
+		}
+
 		if (this.wavePhase !== WavePhase.Break) {
 			return;
 		}
@@ -967,6 +972,45 @@ export default class PlayState extends State {
 		const skipHint = this.shop ? "" : "    Enter to start now";
 
 		drawText(context, `Next wave in ${seconds}${skipHint}`, x, y, style);
+	}
+
+	/**
+	 * Draws the golem's health bar above "Boss Battle" and the current phase.
+	 * The bar fills from health over max health. Pips would not fit at 60 HP.
+	 *
+	 * @param {CanvasRenderingContext2D} context Rendering context.
+	 * @param {number} x Center of the status line.
+	 * @param {number} y Baseline of the status line.
+	 * @param {TextStyle} style Colour and size of the status line.
+	 * @returns {void}
+	 */
+	renderBossStatus(context, x, y, style) {
+		const boss = this.enemies.find((enemy) => enemy instanceof DemonBoss);
+
+		if (!(boss instanceof DemonBoss)) {
+			return;
+		}
+
+		const barWidth = 168;
+		const barHeight = 8;
+		const barX = x - barWidth / 2;
+		const barY = y - 28;
+		const fraction = boss.maxHealth > 0 ? boss.health / boss.maxHealth : 0;
+		const fill = Math.round(barWidth * fraction);
+
+		context.fillStyle = Colour.Ink;
+		context.fillRect(barX - 1, barY - 1, barWidth + 2, barHeight + 2);
+		context.fillStyle = Colour.EmptyPip;
+		context.fillRect(barX, barY, barWidth, barHeight);
+		context.fillStyle = Colour.Blood;
+		context.fillRect(barX, barY, fill, barHeight);
+
+		if (fill > 0) {
+			context.fillStyle = "rgba(255, 255, 255, 0.25)";
+			context.fillRect(barX, barY, fill, 2);
+		}
+
+		drawText(context, `Boss Battle   Phase ${boss.phase}`, x, y, style);
 	}
 
 	/**

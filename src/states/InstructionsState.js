@@ -18,7 +18,7 @@ const CONTROLS = [
 
 /** The goal and the combat rules, one line each, Empty strings are gaps */
 const GOAL_LINES = [
-	"Survive five waves in the courtyard.",
+	"Survive five waves, then kill the golem.",
 	"Fallen foes drop souls. Walk over them",
 	"and spend them at the Soul Shrine",
 	"between waves.",
