@@ -259,4 +259,8 @@ export const SoundName = {
 	UiConfirm: "ui-confirm",
 	MusicMenu: "music-menu",
 	MusicCombat: "music-combat",
+	MusicBoss: "music-boss",
+	GolemPunch: "golem-punch",
+	GolemEruption: "golem-eruption",
+	GolemFlameBurst: "golem-flame-burst",
 };

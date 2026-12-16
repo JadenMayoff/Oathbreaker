@@ -480,4 +480,25 @@ export const soundDefinitions = [
 		volume: 0.3,
 		loop: true,
 	},
+	{
+		name: SoundName.MusicBoss,
+		path: `${SOUNDS}/Boss_Battle_theme.mp3`,
+		volume: 0.3,
+		loop: true,
+	},
+	{
+		name: SoundName.GolemPunch,
+		path: `${SOUNDS}/Golem_Punch.mp3`,
+		volume: 0.7,
+	},
+	{
+		name: SoundName.GolemEruption,
+		path: `${SOUNDS}/Golem_Eruption.mp3`,
+		volume: 0.7,
+	},
+	{
+		name: SoundName.GolemFlameBurst,
+		path: `${SOUNDS}/Golem_FlameBurst.mp3`,
+		volume: 0.7,
+	},
 ];

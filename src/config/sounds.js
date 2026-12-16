@@ -77,3 +77,24 @@ export const MENU_TRACK = { sound: SoundName.MusicMenu };
 
 /** @type {MusicTrack} */
 export const COMBAT_TRACK = { sound: SoundName.MusicCombat };
+
+/** @type {MusicTrack} */
+export const BOSS_TRACK = { sound: SoundName.MusicBoss };
+
+/** @type {SoundCue} */
+export const GOLEM_PUNCH = {
+	names: [SoundName.GolemPunch],
+	pitch: [0.97, 1.03],
+};
+
+/** @type {SoundCue} */
+export const GOLEM_ERUPTION = {
+	names: [SoundName.GolemEruption],
+	pitch: [0.97, 1.03],
+};
+
+/** @type {SoundCue} */
+export const GOLEM_FLAME_BURST = {
+	names: [SoundName.GolemFlameBurst],
+	pitch: [0.97, 1.03],
+};
