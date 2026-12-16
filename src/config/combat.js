@@ -63,8 +63,24 @@ export const GREATSWORD_SKELETON_MAX_HEALTH = 4;
 export const GREATSWORD_SKELETON_SPEED = 60;
 export const ARMORED_ORC_MAX_HEALTH = 6;
 export const ARMORED_ORC_SPEED = 48;
-export const DEMON_BOSS_MAX_HEALTH = 10;
+export const DEMON_BOSS_MAX_HEALTH = 60;
 export const DEMON_BOSS_SPEED = 36;
+/** Walk speed from phase 2 on. */
+export const DEMON_BOSS_PHASE_2_SPEED = 54;
+/** Whole-number draw scale. The hitbox reach uses the same multiple. */
+export const DEMON_BOSS_SCALE = 3;
+
+/** Seconds between phase 3 adds while fewer than the cap are alive. */
+export const DEMON_BOSS_ADD_INTERVAL = 4;
+
+/** Living adds from waves 4 and 5 that can be on the field at once. */
+export const DEMON_BOSS_ADD_CAP = 3;
+
+/** Health the knight has for the golem fight. Shop bonuses are set aside. */
+export const BOSS_PLAYER_HEALTH = 8;
+
+/** Flasks the knight has for the golem fight. */
+export const BOSS_PLAYER_FLASKS = 5;
 
 export const DEBUG_HIT_DAMAGE = 1;
 export const DAMAGE_COOLDOWN = 0.45;

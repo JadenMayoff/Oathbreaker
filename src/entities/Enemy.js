@@ -162,13 +162,14 @@ export default class Enemy extends Actor {
 		this.health = nextHealth;
 		this.damageCooldown = ENEMY_DAMAGE_COOLDOWN;
 		this.flash();
+		this.onHealthChanged();
 
 		if (this.health === 0) {
 			this.stateMachine.change(EnemyStateName.Death, {});
 			return true;
 		}
 
-		if (!isStaggered) {
+		if (!isStaggered && this.flinchesFromHit()) {
 			this.stateMachine.change(EnemyStateName.Hurt, {
 				sourcePosition,
 				knockback,
@@ -177,6 +178,23 @@ export default class Enemy extends Actor {
 
 		return true;
 	}
+
+	/**
+	 * Returns whether a damaging hit should leave the current action.
+	 * A parry still staggers, and death still interrupts.
+	 *
+	 * @returns {boolean} Whether this hit plays the hurt strip.
+	 */
+	flinchesFromHit() {
+		return true;
+	}
+
+	/**
+	 * Runs after a hit changes health, including the hit that kills.
+	 *
+	 * @returns {void}
+	 */
+	onHealthChanged() {}
 
 	/**
 	 * Interrupts whatever the enemy is doing and leaves it open after a parry.
@@ -205,6 +223,16 @@ export default class Enemy extends Actor {
 	/** @returns {boolean} Whether an attack can start now. */
 	get canAttack() {
 		return this.attackCooldown === 0 && !this.player.isDead;
+	}
+
+	/**
+	 * Returns the swing to play. The golem swaps this once a phase opens
+	 * more than the punch.
+	 *
+	 * @returns {AttackDefinition} Swing to load.
+	 */
+	chooseAttack() {
+		return this.attackProfile.attack;
 	}
 
 	/**

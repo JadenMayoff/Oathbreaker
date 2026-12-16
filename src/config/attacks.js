@@ -122,19 +122,60 @@ export const ARMORED_ORC_ATTACK = {
 };
 
 /**
- * Flame golem: long windup into a heavy slam. Phases come with the boss feature.
+ * Flame golem punch. Six raise frames play slowly, then the hitbox is live
+ * only on the slam.
+ *
+ * @type {AttackDefinition}
+ */
+export const FLAME_GOLEM_PUNCH = {
+	image: ImageName.DemonBossAttack,
+	frameInterval: 0.15,
+	activeWindows: [[6, 7]],
+	reach: 30,
+	laneTolerance: 12,
+	damage: 2,
+	knockback: 36,
+};
+
+/**
+ * Flame golem ground eruption. The hitbox is live while the spikes are up,
+ * and it reaches farther than the punch with a shorter shove.
+ *
+ * @type {AttackDefinition}
+ */
+export const FLAME_GOLEM_ERUPTION = {
+	image: ImageName.DemonBossEruption,
+	frameInterval: 0.12,
+	activeWindows: [[5, 7]],
+	reach: 42,
+	laneTolerance: 12,
+	damage: 2,
+	knockback: 24,
+};
+
+/**
+ * Flame golem flame burst. The hitbox is live on the burst itself, with the
+ * longest reach and the hardest shove.
+ *
+ * @type {AttackDefinition}
+ */
+export const FLAME_GOLEM_FLAME_BURST = {
+	image: ImageName.DemonBossFlame,
+	frameInterval: 0.12,
+	activeWindows: [[5, 6]],
+	reach: 50,
+	laneTolerance: 12,
+	damage: 2,
+	knockback: 44,
+};
+
+/**
+ * Phase 1 swing and the cooldown between any golem swing. Later phases
+ * pick among the punch, the eruption, and the flame burst.
  *
  * @type {EnemyAttackProfile}
  */
 export const DEMON_BOSS_ATTACK = {
-	attack: {
-		image: ImageName.DemonBossAttack,
-		frameInterval: 0.1,
-		activeWindows: [[6, 7]],
-		reach: 30,
-		laneTolerance: 12,
-		damage: 2,
-		knockback: 36,
-	},
+	attack: FLAME_GOLEM_PUNCH,
 	cooldown: 2.5,
 };

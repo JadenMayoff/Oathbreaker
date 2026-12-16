@@ -5,6 +5,8 @@ import {
 	BLINK_INTERVAL,
 	BLOCK_INVULNERABILITY,
 	BLOCK_STAMINA_COST_PER_DAMAGE,
+	BOSS_PLAYER_FLASKS,
+	BOSS_PLAYER_HEALTH,
 	DAMAGE_COOLDOWN,
 	GUARD_BREAK_REGEN_DELAY,
 	KNIGHT_BLOCK_PUSHBACK,
@@ -47,6 +49,18 @@ import PlayerWalkState from "@src/states/player/PlayerWalkState.js";
 import Actor from "./Actor.js";
 
 /**
+ * Shop combat stats set aside while the golem fight uses its own loadout.
+ *
+ * @typedef {Object} BossLoadout
+ * @property {number} maxHealth
+ * @property {number} health
+ * @property {number} flasks
+ * @property {number} attackDamageBonus
+ * @property {number} heavyCooldownReduction
+ * @property {number} heavyCooldown
+ */
+
+/**
  * Shared movement, health, and sprite flipping for both playable knights.
  * Subclasses override stats and which strips to play, then build the machine.
  */
@@ -80,6 +94,15 @@ export default class Player extends Actor {
 
 	/** @type {number} Seconds removed from this class's heavy cooldown. */
 	heavyCooldownReduction = 0;
+
+	/**
+	 * Shop combat stats set aside for the golem fight. Absent outside that fight.
+	 * @type {BossLoadout | undefined}
+	 */
+	savedLoadout;
+
+	/** @type {boolean} Whether J is ignored and only the heavy swing is allowed. */
+	heavyOnly = false;
 
 	/** @type {number} */
 	damageCooldown = 0;
@@ -441,6 +464,55 @@ export default class Player extends Actor {
 
 		this.flasks += FLASK_GAIN;
 		return true;
+	}
+
+	/**
+	 * Saves shop combat stats once, then gives the golem-fight loadout.
+	 * A second call during the same fight does not overwrite the save.
+	 *
+	 * @returns {void}
+	 */
+	enterBossLoadout() {
+		if (!this.savedLoadout) {
+			this.savedLoadout = {
+				maxHealth: this.maxHealth,
+				health: this.health,
+				flasks: this.flasks,
+				attackDamageBonus: this.attackDamageBonus,
+				heavyCooldownReduction: this.heavyCooldownReduction,
+				heavyCooldown: this.heavyCooldown,
+			};
+		}
+
+		this.maxHealth = BOSS_PLAYER_HEALTH;
+		this.health = BOSS_PLAYER_HEALTH;
+		this.flasks = BOSS_PLAYER_FLASKS;
+		this.attackDamageBonus = 0;
+		this.heavyCooldownReduction = 0;
+		this.heavyCooldown = 0;
+		this.heavyOnly = true;
+	}
+
+	/**
+	 * Puts the saved shop stats back. Does nothing if the fight never started.
+	 *
+	 * @returns {void}
+	 */
+	leaveBossLoadout() {
+		const saved = this.savedLoadout;
+
+		if (!saved) {
+			return;
+		}
+
+		this.maxHealth = saved.maxHealth;
+		this.health = saved.health;
+		this.flasks = saved.flasks;
+		this.attackDamageBonus = saved.attackDamageBonus;
+		this.heavyCooldownReduction = saved.heavyCooldownReduction;
+		this.heavyCooldown = saved.heavyCooldown;
+		this.savedLoadout = undefined;
+		this.heavyOnly = false;
 	}
 
 	/** @returns {boolean} Whether health has reached zero. */

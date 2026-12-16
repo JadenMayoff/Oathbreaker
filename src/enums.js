@@ -48,6 +48,7 @@ export const EnemyStateName = {
 export const WavePhase = {
 	Combat: "combat",
 	Break: "break",
+	Boss: "boss",
 	Cleared: "cleared",
 };
 
@@ -81,6 +82,8 @@ export const ImageName = {
 	GreatswordSkeletonAttack: "greatsword-skeleton-attack",
 	ArmoredOrcAttack: "armored-orc-attack",
 	DemonBossAttack: "demon-boss-attack",
+	DemonBossEruption: "demon-boss-eruption",
+	DemonBossFlame: "demon-boss-flame",
 	BatFlying: "bat-flying",
 	BatHurt: "bat-hurt",
 	BatDeath: "bat-death",

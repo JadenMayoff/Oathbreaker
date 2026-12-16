@@ -394,6 +394,18 @@ export const imageDefinitions = [
 		100,
 	),
 	image(
+		ImageName.DemonBossEruption,
+		stripPath(PACK_02, "Flame Golem", "Flame Golem_Attack02.png"),
+		900,
+		100,
+	),
+	image(
+		ImageName.DemonBossFlame,
+		stripPath(PACK_02, "Flame Golem", "Flame Golem_Attack03.png"),
+		900,
+		100,
+	),
+	image(
 		ImageName.Soul,
 		encodeURI(`${PACK_01}/Priest/Magic(projectile)/Priest_Heal_effect.png`),
 		400,
