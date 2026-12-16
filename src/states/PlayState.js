@@ -55,6 +55,8 @@ import { getImpactPoint, spawnSparks } from "@src/objects/ImpactSparks.js";
 import SoulDrop from "@src/objects/SoulDrop.js";
 import SoulShrine from "@src/objects/SoulShrine.js";
 import UpgradeShopState from "@src/states/UpgradeShopState.js";
+import HUD from "@src/ui/HUD.js";
+import { Colour, drawText } from "@src/ui/style.js";
 
 /**
  * Builds the knight chosen on the select screen.
@@ -100,6 +102,9 @@ export default class PlayState extends State {
 
 	/** @type {number} Seconds left of the impact freeze */
 	hitStop = 0;
+
+	/** @type {HUD} */
+	hud = new HUD();
 
 	/** @type {number} Index into WAVES. The first wave is 0. */
 	waveIndex = 0;
@@ -194,6 +199,8 @@ export default class PlayState extends State {
 		if (!player) {
 			return;
 		}
+
+		this.hud.update(dt);
 
 		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
 			debug.setVisible(!debug.isVisible);
@@ -744,30 +751,16 @@ export default class PlayState extends State {
 		}
 
 		context.restore();
-		context.font = "12px sans-serif";
-		context.textAlign = "left";
-		context.fillStyle = "white";
-		const shopHint = this.canUseShrine() ? "   E shop" : "";
-		context.fillText(
-			`WASD move   J light   K heavy   H heal${shopHint}   F test hit   Q debug`,
-			20,
-			14,
-		);
-		context.textAlign = "right";
-		context.fillStyle = "#f2d48a";
-		context.fillText(`Souls ${player.souls}`, CANVAS_WIDTH - 12, 14);
-		context.fillStyle = "#9ddeaf";
-		context.fillText(`Flasks ${player.flasks}`, CANVAS_WIDTH - 12, 28);
+		this.hud.render(context, player);
 		this.renderWaveStatus(context, player);
 
 		if (this.canLeaveArena(player)) {
-			context.textAlign = "center";
-			context.fillStyle = "#f2d48a";
-			context.font = "14px sans-serif";
-			context.fillText(
+			drawText(
+				context,
 				"Enter to continue",
 				CANVAS_WIDTH / 2,
 				CANVAS_HEIGHT - 18,
+				{ size: 16, colour: Colour.Gold },
 			);
 		}
 
@@ -788,17 +781,20 @@ export default class PlayState extends State {
 			return;
 		}
 
-		context.textAlign = "center";
-		context.fillStyle = "#f2d48a";
-		context.font = "14px sans-serif";
+		const x = CANVAS_WIDTH / 2;
+		const y = CANVAS_HEIGHT - 18;
+		const style = { size: 16, colour: Colour.Gold };
 
 		if (this.wavePhase === WavePhase.Combat) {
 			const secondsLeft =
-				this.spawnTimeLeft > 0 ? `  ${Math.ceil(this.spawnTimeLeft)}` : "";
-			context.fillText(
-				`Wave ${this.waveIndex + 1}${secondsLeft}`,
-				CANVAS_WIDTH / 2,
-				CANVAS_HEIGHT - 18,
+				this.spawnTimeLeft > 0 ? `   ${Math.ceil(this.spawnTimeLeft)}` : "";
+
+			drawText(
+				context,
+				`Wave ${this.waveIndex + 1} of ${WAVES.length}${secondsLeft}`,
+				x,
+				y,
+				style,
 			);
 			return;
 		}
@@ -809,11 +805,8 @@ export default class PlayState extends State {
 
 		const seconds = Math.max(0, Math.ceil(this.breakTimer));
 		const skipHint = this.shop ? "" : "    Enter to start now";
-		context.fillText(
-			`Next wave in ${seconds}${skipHint}`,
-			CANVAS_WIDTH / 2,
-			CANVAS_HEIGHT - 18,
-		);
+
+		drawText(context, `Next wave in ${seconds}${skipHint}`, x, y, style);
 	}
 
 	/**

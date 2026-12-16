@@ -1,13 +1,39 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
+import {
+	KNIGHT_MAX_HEALTH,
+	KNIGHT_MAX_STAMINA,
+	KNIGHT_TEMPLAR_MAX_HEALTH,
+	KNIGHT_TEMPLAR_MAX_STAMINA,
+} from "@src/config/combat.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
-import { CharacterName, StateName } from "@src/enums.js";
+import { CharacterName, ImageName, StateName } from "@src/enums.js";
+import KnightPreview from "@src/ui/KnightPreview.js";
+import { Colour, drawBackdrop, drawText } from "@src/ui/style.js";
 
-/** Labels drawn for the two playable knights, in selection order. */
+/** The two playable knights, in selection order. */
 const CHOICES = [
-	{ name: CharacterName.Knight, label: "Knight" },
-	{ name: CharacterName.KnightTemplar, label: "Knight Templar" },
+	{
+		name: CharacterName.Knight,
+		label: "Knight",
+		image: ImageName.KnightIdle,
+		blurb: "Quick blade, fast light combo",
+		stats: `${KNIGHT_MAX_HEALTH} health   ${KNIGHT_MAX_STAMINA} stamina`,
+	},
+	{
+		name: CharacterName.KnightTemplar,
+		label: "Knight Templar",
+		image: ImageName.KnightTemplarIdle,
+		blurb: "Heavy cleave strikes both sides",
+		stats: `${KNIGHT_TEMPLAR_MAX_HEALTH} health   ${KNIGHT_TEMPLAR_MAX_STAMINA} stamina`,
+	},
 ];
+
+/** Centre X of each knight, matching CHOICES */
+const PREVIEW_X = [200, 440];
+
+/** Opacity of the knight that is not chosen */
+const UNSELECTED_ALPHA = 0.35;
 
 /**
  * Picks Knight or Knight Templar before the arena starts.
@@ -18,8 +44,21 @@ export default class CharacterSelectState extends State {
 	/** @type {number} */
 	selectedIndex = 0;
 
+	/** @type {number} Seconds this screen has been open, for the backdrop drift */
+	time = 0;
+
 	/**
-	 * Starts on the default knight each time the screen opens.
+	 * @param {GameServices} game
+	 */
+	constructor(game) {
+		super(game);
+		this.previews = CHOICES.map(
+			(choice) => new KnightPreview(game.images, choice.image),
+		);
+	}
+
+	/**
+	 * Starts on the default knight each time the screen opens
 	 *
 	 * @param {unknown} props Transition data.
 	 * @returns {void}
@@ -30,13 +69,19 @@ export default class CharacterSelectState extends State {
 	}
 
 	/**
-	 * Changes the highlighted knight, starts the arena, or returns to the title.
+	 * Changes the highlighted knight, starts the arena, or returns to the title
 	 *
-	 * @param {number} _dt Elapsed seconds.
+	 * @param {number} dt
 	 * @returns {void}
 	 */
-	update(_dt) {
+	update(dt) {
 		const { input, stateMachine } = this.game;
+
+		this.time += dt;
+
+		for (const preview of this.previews) {
+			preview.update(dt);
+		}
 
 		if (
 			input.isKeyPressed(Input.KEYS.ARROW_LEFT) ||
@@ -63,39 +108,48 @@ export default class CharacterSelectState extends State {
 	}
 
 	/**
-	 * Draws the two choices and which one is selected.
+	 * Draws both knights, brightening the chosen one.
 	 *
-	 * @param {CanvasRenderingContext2D} context Rendering context.
+	 * @param {CanvasRenderingContext2D} context
 	 * @returns {void}
 	 */
 	render(context) {
-		context.fillStyle = "white";
-		context.textAlign = "center";
-		context.font = "32px sans-serif";
-		context.fillText("Choose a knight", CANVAS_WIDTH / 2, 80);
+		drawBackdrop(context, this.game.images.get(ImageName.Courtyard), this.time);
 
-		context.font = "20px sans-serif";
-		CHOICES.forEach((choice, index) => {
-			const prefix = index === this.selectedIndex ? "> " : "  ";
-			context.fillStyle = index === this.selectedIndex ? "#f2d48a" : "white";
-			context.fillText(
-				`${prefix}${choice.label}`,
-				CANVAS_WIDTH / 2,
-				160 + index * 40,
-			);
+		drawText(context, "Choose your knight", CANVAS_WIDTH / 2, 50, {
+			size: 30,
+			colour: Colour.Gold,
 		});
 
-		context.fillStyle = "white";
-		context.font = "14px sans-serif";
-		context.fillText(
-			"Left / Right or 1 / 2 to choose",
+		CHOICES.forEach((choice, index) => {
+			const isSelected = index === this.selectedIndex;
+			const x = PREVIEW_X[index];
+
+			context.save();
+			context.globalAlpha = isSelected ? 1 : UNSELECTED_ALPHA;
+			this.previews[index].render(context, x, 220, 2, index === 1);
+			context.restore();
+
+			drawText(context, choice.label, x, 248, {
+				size: isSelected ? 20 : 18,
+				colour: isSelected ? Colour.Gold : Colour.Dim,
+			});
+			drawText(context, choice.blurb, x, 268, {
+				size: 12,
+				colour: isSelected ? Colour.Parchment : Colour.Dim,
+			});
+			drawText(context, choice.stats, x, 284, {
+				size: 12,
+				colour: isSelected ? Colour.Parchment : Colour.Dim,
+			});
+		});
+
+		drawText(
+			context,
+			"A / D to choose    Enter to fight    Escape to go back",
 			CANVAS_WIDTH / 2,
-			CANVAS_HEIGHT - 70,
-		);
-		context.fillText(
-			"Enter to fight, Escape to go back",
-			CANVAS_WIDTH / 2,
-			CANVAS_HEIGHT - 40,
+			CANVAS_HEIGHT - 16,
+			{ size: 12, colour: Colour.Dim },
 		);
 	}
 }

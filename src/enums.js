@@ -8,7 +8,9 @@ export const StateName = {
 	GameOver: "game-over",
 };
 
-export const FontName = {};
+export const FontName = {
+	MedievalSharp: "MedievalSharp",
+};
 
 /** @type {Directions} */
 export const Direction = {

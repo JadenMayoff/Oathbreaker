@@ -171,6 +171,13 @@ declare global {
 		readonly magnitude: number;
 	};
 
+	/** Optional look for one line of menu or HUD text */
+	type TextStyle = {
+		size?: number;
+		colour?: string;
+		align?: CanvasTextAlign;
+	};
+
 	// Uncomment if you load lib/Matter.js in index.html.
 	// // biome-ignore lint/suspicious/noExplicitAny: this copy of Matter ships without types.
 	// const Matter: any;
