@@ -42,6 +42,13 @@ export const EnemyStateName = {
 	Staggered: "staggered",
 };
 
+/** Where the arena is in the wave sequence. */
+export const WavePhase = {
+	Combat: "combat",
+	Break: "break",
+	Cleared: "cleared",
+};
+
 export const ImageName = {
 	KnightIdle: "knight-idle",
 	KnightWalk: "knight-walk",
@@ -221,6 +228,12 @@ export const EnemyRosterId = {
 	DemonessA: "demoness-a",
 	DemonessB: "demoness-b",
 	Minotaur: "minotaur",
+};
+
+/** Enemies that keep their own class and can still appear in a wave. */
+export const ScriptedEnemyId = {
+	GreatswordSkeleton: "greatsword-skeleton",
+	ArmoredOrc: "armored-orc",
 };
 
 export const SoundName = {};
