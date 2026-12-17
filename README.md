@@ -211,7 +211,7 @@ None. Everything outside `lib/` is our own code.
 > [!note]
 > For the final, fill in the **Final evidence** tab of the Contract Builder (video timestamp, code link, and self-assessment for each row), then replace your contract section with the updated Markdown.
 
-Video shared with Vik in Teams on _date_. Our itch.io page is _link_.
+Video shared with Vik in Teams on December 16th. Our itch.io page is https://jadenmayoff.itch.io/oathbreaker.
 
 ## 🧪 Playtest
 
