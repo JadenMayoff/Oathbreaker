@@ -95,6 +95,115 @@ function createPlayer(services, character) {
 	return new Knight(services, PLAYER_SPAWN_X, PLAYER_SPAWN_Y);
 }
 
+/** Keeps the arrow off the health pips and the soul count. */
+const POINTER_INSET_X = 28;
+const POINTER_INSET_TOP = 52;
+
+/** Keeps the arrow off the wave line at the bottom of the screen. */
+const POINTER_INSET_BOTTOM = 44;
+
+/** Pixels the on-screen arrow sits above the roof. */
+const POINTER_LIFT = 16;
+
+/** Pixels the on-screen arrow rises and falls. */
+const POINTER_BOB = 3;
+
+/** Radians per second of that bob. */
+const POINTER_BOB_SPEED = 4;
+
+/**
+ * Draws a gold chevron aimed along angle, with a one-pixel ink outline.
+ * Angle 0 points right.
+ *
+ * @param {CanvasRenderingContext2D} context Rendering context.
+ * @param {number} x Center of the chevron.
+ * @param {number} y Center of the chevron.
+ * @param {number} angle Radians, canvas y-down.
+ * @returns {void}
+ */
+function drawShopChevron(context, x, y, angle) {
+	context.save();
+	context.translate(x, y);
+	context.rotate(angle);
+	context.beginPath();
+	context.moveTo(11, 0);
+	context.lineTo(-7, -7);
+	context.lineTo(-2, 0);
+	context.lineTo(-7, 7);
+	context.closePath();
+	context.lineJoin = "round";
+	context.lineWidth = 2;
+	context.strokeStyle = Colour.Ink;
+	context.stroke();
+	context.fillStyle = Colour.Gold;
+	context.fill();
+	context.restore();
+}
+
+/**
+ * Returns the first point where the segment from the knight to the shrine
+ * crosses the inset. Undefined when that segment misses the inset.
+ *
+ * @param {number} fromX Knight screen x.
+ * @param {number} fromY Knight screen y.
+ * @param {number} toX Shrine screen x.
+ * @param {number} toY Shrine screen y.
+ * @param {{ left: number, top: number, right: number, bottom: number }} rect Inset.
+ * @returns {{ x: number, y: number } | undefined} Point on the inset edge.
+ */
+function clipPointerToInset(fromX, fromY, toX, toY, rect) {
+	const dx = toX - fromX;
+	const dy = toY - fromY;
+
+	/** @type {{ x: number, y: number, t: number } | undefined} */
+	let best;
+
+	/**
+	 * @param {number} t Fraction of the segment.
+	 * @param {number} x Intersection x.
+	 * @param {number} y Intersection y.
+	 * @param {boolean} horizontal True for the top and bottom edges.
+	 * @returns {void}
+	 */
+	const consider = (t, x, y, horizontal) => {
+		if (t <= 0 || t > 1) {
+			return;
+		}
+
+		const onEdge = horizontal
+			? x >= rect.left && x <= rect.right
+			: y >= rect.top && y <= rect.bottom;
+
+		if (!onEdge || (best && t >= best.t)) {
+			return;
+		}
+
+		best = { x, y, t };
+	};
+
+	if (dx !== 0) {
+		const tLeft = (rect.left - fromX) / dx;
+		const tRight = (rect.right - fromX) / dx;
+
+		consider(tLeft, rect.left, fromY + dy * tLeft, false);
+		consider(tRight, rect.right, fromY + dy * tRight, false);
+	}
+
+	if (dy !== 0) {
+		const tTop = (rect.top - fromY) / dy;
+		const tBottom = (rect.bottom - fromY) / dy;
+
+		consider(tTop, fromX + dx * tTop, rect.top, true);
+		consider(tBottom, fromX + dx * tBottom, rect.bottom, true);
+	}
+
+	if (!best) {
+		return undefined;
+	}
+
+	return { x: best.x, y: best.y };
+}
+
 /**
  * Runs the arena as a sequence of waves, with a break between each one.
  *
@@ -956,6 +1065,10 @@ export default class PlayState extends State {
 		this.hud.render(context, player);
 		this.renderWaveStatus(context, player);
 
+		if (this.wavePhase === WavePhase.Break) {
+			this.renderShopPointer(context, player);
+		}
+
 		if (this.canLeaveArena(player)) {
 			drawText(
 				context,
@@ -1014,6 +1127,84 @@ export default class PlayState extends State {
 		const skipHint = this.shop ? "" : "    Enter to start now";
 
 		drawText(context, `Next wave in ${seconds}${skipHint}`, x, y, style);
+	}
+
+	/**
+	 * Points at the shop during a break. The chevron sits above the roof
+	 * when the building is on screen, and on the view edge when it is not.
+	 * Hidden while the shop panel is open, the knight is dead, or the knight
+	 * is already at the counter.
+	 *
+	 * @param {CanvasRenderingContext2D} context Rendering context.
+	 * @param {Player} player Knight the arrow leads from.
+	 * @returns {void}
+	 */
+	renderShopPointer(context, player) {
+		const shrine = this.shrine;
+
+		if (
+			this.wavePhase !== WavePhase.Break ||
+			this.shop ||
+			player.isDead ||
+			!shrine ||
+			shrine.overlaps(player.getHurtbox())
+		) {
+			return;
+		}
+
+		const footprint = shrine.getFootprint();
+		const camera = this.game.camera;
+		const zoom = camera.zoom;
+		const shrineScreen = {
+			x: (footprint.x + footprint.width / 2 - camera.x) * zoom,
+			y: (footprint.y - camera.y) * zoom,
+		};
+		const playerScreen = {
+			x: (player.position.x + FRAME_SIZE / 2 - camera.x) * zoom,
+			y: (player.position.y + FRAME_SIZE / 2 - camera.y) * zoom,
+		};
+		const rect = {
+			left: POINTER_INSET_X,
+			top: POINTER_INSET_TOP,
+			right: CANVAS_WIDTH - POINTER_INSET_X,
+			bottom: CANVAS_HEIGHT - POINTER_INSET_BOTTOM,
+		};
+		const roofOnScreen =
+			shrineScreen.x >= rect.left &&
+			shrineScreen.x <= rect.right &&
+			shrineScreen.y >= rect.top &&
+			shrineScreen.y <= rect.bottom;
+		const aboveRoof = Math.max(rect.top, shrineScreen.y - POINTER_LIFT);
+
+		if (roofOnScreen && aboveRoof < shrineScreen.y) {
+			const bob = Math.sin(this.breakTimer * POINTER_BOB_SPEED) * POINTER_BOB;
+
+			drawShopChevron(context, shrineScreen.x, aboveRoof + bob, Math.PI / 2);
+			return;
+		}
+
+		const dx = shrineScreen.x - playerScreen.x;
+		const dy = shrineScreen.y - playerScreen.y;
+
+		if (dx === 0 && dy === 0) {
+			return;
+		}
+
+		const hit = clipPointerToInset(
+			playerScreen.x,
+			playerScreen.y,
+			shrineScreen.x,
+			shrineScreen.y,
+			rect,
+		);
+		const x = hit
+			? hit.x
+			: Math.min(rect.right, Math.max(rect.left, shrineScreen.x));
+		const y = hit
+			? hit.y
+			: Math.min(rect.bottom, Math.max(rect.top, shrineScreen.y));
+
+		drawShopChevron(context, x, y, Math.atan2(dy, dx));
 	}
 
 	/**
