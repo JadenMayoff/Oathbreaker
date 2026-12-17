@@ -12,7 +12,7 @@ Oathbreaker is a 2.5D top-down souls-like that runs in the browser. You pick a k
 
 Oathbreaker was our final project for the Game Programming course at John Abbott College (Fall 2026), made by a team of two. The goal was to take a game from a pitch and a contract all the way to a finished, playable build in a few weeks, while practising what the course covered: state machines, inheritance, collision, animation, sound, and "juice".
 
-[In a sentence or two: why you picked a souls-like, and what you wanted the combat to feel like.]
+We were not too sure what kind of game we wanted to make, but we randomly thought of a knight game, then once we found our sprite packs we knew we wanted to make a game like this. Our goal with the combat was to make it interesting and pay off if you really learn the timing of everything.
 
 It's for anyone who likes short, skill-based action games: a full run, from the first wave to the golem, takes under ten minutes. For us, it was a complete game loop built from start to finish (menus, combat, progression, a boss and an ending), then polished with playtester feedback.
 
