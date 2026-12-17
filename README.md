@@ -1,13 +1,13 @@
 # Final Project
 
-- [ ] Read the [project requirements](http://game.singh.gg/docs/project/requirements).
-- [ ] Replace the sample proposal below with the one for your game idea.
-- [ ] Submit your proposal by November 17 @ 23:59 and get it greenlit by Vik.
-- [ ] Place any assets in `assets/` and add them to `src/assets.js`.
-- [ ] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
-- [ ] Build one feature per branch, constantly referring to your contract to keep yourself on track.
-- [ ] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
-- [ ] Push the `slice` tag before class on December 8.
+- [x] Read the [project requirements](http://game.singh.gg/docs/project/requirements).
+- [x] Replace the sample proposal below with the one for your game idea.
+- [x] Submit your proposal by November 17 @ 23:59 and get it greenlit by Vik.
+- [x] Place any assets in `assets/` and add them to `src/assets.js`.
+- [x] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
+- [x] Build one feature per branch, constantly referring to your contract to keep yourself on track.
+- [x] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
+- [x] Push the `slice` tag before class on December 8.
 - [ ] Amend your contract and add the Playtest section by December 11.
 - [ ] Record your video in Teams and share it with Vik, fill in the Final evidence tab of the Contract Builder, download the itch.io build (see below), and upload to the game jam by December 17.
 - [ ] Good luck, you got this!
@@ -31,7 +31,7 @@ using `J` for the light attack combos and `K` for a cooldown heavy attack, then 
 
 ## 📜 Contract
 
-[Open in the contract builder](https://game.singh.gg/docs/project/contract/#c=pVltbxs3Ev4rgwUOZwNrO8nhvvibY7fnpAlqQAl6h0M_zJKzu4y45ILDlaoU_e_FkNy1JDtNlXxKLPFl-Mwzz7zo92pDgY131fXLuoomWqquq58x9k0gXFOo6mqgoaHA1fX_q7eoycF73Pm2rerqtg-Gox97CnCLQfvPWP1aVxujyVfXVVVXwW9l4--ViTRU11XHQ1VXDgfK3_uto1BdX7ysq9EbF7m6flFX256CLOCgrjhiJL76IKatVCByK_nk8hPXsPf9bY8BVaSwIksqPrvmjeMYJhWNd_zsggeLu2e_-A8O9POGwvxlVVfaO_qlJ1ddV_IPoLWQV8PWhzWg00AbCjuIAR0buRUUOmgIYjBdR4E0GHfRCRh1NWKIBm11Xa38QOBbiD3NJ8phZenecfmmGpopAssm7cH5WIkjB-KIw5hRVl4XvJlsK__7o15cYhx_m0ueg_MQmA89QeLU1YDGASf3QY98xb3fyrPA7B0CGAhBGx4t7ozrYPAbGsjFGjBGVOsaesLNbvmrsV6tQXkXg7dcJ5gEtc6jvTzANLnI-ZjcJEvmTQd7oKM4308afICt7Is97cQ2ME75EEidCnFn4gkQH2L4syNoAjrVw0gBWsI4BYKBQpf4Ez0IuDVsTexB-WEwkcE7wAiWkCO8fAHatC0FchE07vgQmtfpcErow8SkM6EGz3E5Lj8-4WTlyC3R-vJknvUn8oxcNNGUuKSwBOXy-U_OdH380ucfaBgtPrPtB0fD7glZ8yXAPQbiPer1hDb2tYTiYBwW1hnXZb7xGEyki9aacRTOJjfw1CiLzMSQbUlLD8yCs21vVA9-QyEYnUM90zGR_CKTHHoTG_9b0QAfRWpHz2waS6AporF8ni1Jz5rtn6226OgiBtyzuJ9CBOs7o7KxC1FeAeUjFuufCaJltRdiIhOktaA9cYqwHjcEr5I0CR57UKTbtOFonIrQUI8b48OpPIq78ZuDSQTptie1ztLZWr-FMRvnM71b49AW3tdFwNvJJYFK6OXX9siA8HZ151XmQxGf3UiaWs5e0NDsYPCBIPboEmCtsQTWbFI4CSk76xu0fKkv4xHaX7Z1T_Fn01jEasY5ecD5ffNOBbnIzCPQd0Z0z3hBZ9UbshpeJ_WVZz9gCLtHV7z4WuZI-hpKWKdjDrPu08A_dOO9t1q49Q7OfBBz2ngOAY08PmXNbGCLSlZZaqPAEyT6HsMX2uBdRCsRxtD6AC9A44AdpTeNE_eySs7L9kIj8Sgk9lMENQd8kuAtWsuX8EEiZAzELN_k9BRy_KdsV-Jra1zHcxUgRBoFQGFJFBnIn8rFWQMo1LDthTnZ1OAHiR7jNGhCC-1kbTH9kEIzTtkQR10qJuZ37z225Lx8aVP8agYUh2e2ZQuLcWnP2nm1TpBIdpDIN8Nok2iS_m6-vcuoZQ2U6269t9pvHdynEuAmffOtnMu7ny31Dtaluw4XHyWN2ddvQfVoHBfD4GXmRfnrVVFaFSX0B7JEj8JelCdf_E-G3gfzObtI1Dsry0Kqn_Z5owooF-JZPd_2r1ImcQxmTXBWUlCTtgFvfdDCwZFgw5dHWWkrqUhyUk8oYke4ofNsfW86yT57tFkocMC6fddxZmjZM6UXIMg_lnIc7BPNh4TEfpGXtI8fo25mQYdRNs-qd8EjKdMaVWBdKh6Vk9h3cXHlJwsfxy6gJlj1foSzJQU3FLdS1G5xQwxGqnbPlAumx3A4fyTqV8vqcpHcc0hQ33wiFflKzLkLfnxCxjsS00knmTHEoIMfQZZz1pY9LVPeSp_EED3wSKm_EIWayjMHctPR47x0fr_B_UM9E-0uubUuIblEaCCdK_rk0XtCK6760SKvIVBrrGU4u5ebpUo5P9SsH_ZtL1YmpPM75nJd-clFCjCNWlDLIiVfzA9g8ZNCJ8LUEIxTUD0y6SyfO4rfTYv3k43m4kFOhZtADuG1Z_47nl7y2x0N3smuYxVqPPPV09pFPoZW4qtUU5EsdQHHnnSRFeWHxrN4M1v2MutHQ1I__PvFP-D-AYSTgcuCok0tsuA5170lLcxtQ4nmJwVKMigB-1UdSydOsrAYNh-afTcbs9SRReak4Mxmn-ow-tZZQ0kBBw5Jmfvq2Y4hdfqFtbw1UfVL4GgjPW9c-vizN9pSDb-gXc9BVMP9FGINd4S6CC3TiAEjFXKfnacrAjlN4ewcBoq91wwDRrWUKIlSu3wPaINdwOEwsIq1yQNYFg4oJ1D2wPyGiVN7rE0p91qLHadGXVKCb8vevRbhFK8ob0_wijXN1a231siM6ml9eDSHkeb-5ub166QbaQusiUaGeYOEReMnp8uwQO9VtUdZOVBnUkSkmkv8IgIJGwrRKLTwv4tE6ugtSQN9VHklUx6tSEkso3zc1g2GU_FuOiedwl-efwrOnyZzIvvn_PIgr1D2L6djR_W4QLTEq9SqQvnUGAt7uK8PkF7KhlpguOARwxrGcmvxjMKBAs4jI-5xTSIw-6VBTgapDUoyVD69hLNVupoBbSDUO5mL8TJUM3x-WCSbmI08qmofZ2uLaeKnA4skzYsDjetO9Q-P4UT_KO9a011J1EX-WizcWJuUGCV1rlOJx_Uc4nUCrAaWwkYSbQEdUxZrrfeBr1JLU1QnJ83iUe6J5vzzmYKXexT13spC8TJKdcfHab1EoKhLPqgERLpfkM23j-lPjsbatFYH3Ca4x9O1Bt0pMSBaczMXo1_D9xntz4UsAQ_ex97ungMNVchULUOUL-cDOfmOUNJBCr8vwDlfalw6K23Lx-2JjQ9ShkuSDziUSZ-catSpiPaT_kZVuf9496WR2_0DNBjqg87usdIfKEoDnIrwVPXVqc5adlFU9dzApoYl2N3Sacgp0KKLyLs8iobWu3jUJqdZWVYTJSJcTssYLob4kHWmwcDfFfnuVAyfRr5wdSWJ7MF7-wTXd96n0YToWBdkGQwTGwW5yddTkG-lUkSZiHvXsbR9qx__m-YgS4foOp5H7pxlvExW0ojgKs0E6jRPzHz9-AY4_fwiAQQ3lkV3JduClUY011AJw_KxaZdh5uXRbyBiNLVt6lGSa8Wyg4rxyet8SBbko7_DQeSmkyfV0_CcAqcfbHL81gclGu9lxCK-5WsZIWaVlEOhhE9WWyezfpnbSmfvuiNNeC8T-1JozvvnogNa2kKPQcvD9bwfAslvB38Pn1__-BM) · Fingerprint `a6596e`
+[Open in the contract builder](https://game.singh.gg/docs/project/contract/#c=pVr_btw4kn6VQi8OYwNyO85hgYUXOMCOM-NkJhjvOLnZxWH_YEsliWmK1JKUOz2LBe4d7knuFe5R9kkOVUWqpXZ3bGf_mUlbElm_66uP_PviAX3Qzi4uL4pF1NHg4nLxs4rtyqNao18Uiw67FfqwuPyvxXtVoYUPauvqelEs3rReh-j6Fj28Ub5yv6nFX4uFdxt6--8LHbFbXC6a0C2KhVUdrb0oFm5j0S8uzy6KRe-0jWFx-apYbFr09ELw5XmIKmI4_0jy3Jce0d7TX5afQwGT529a5VUZ0d-jwTIefOedDdEPZdTOhoMv3Bm1PfjgB9Xhzw_o88NFsaicxV9btIvLBf0PlDEgb8PG-TUoWwE-oN9C9MoGTbtCqSysEKLXTYMeK9D2rCFjFIte-aiVWVwu7l2H4GqILeYVabH06mQ52amA1RAh0EeVA-violgENPXictEh_di028Xl4sqY6YovkhFo4yWwD-DsP2BqSPq9UuW62D0efQHijN0rh56Q0Qv-L_0iSwOZGpyFClVsCxYzP_9PXUbnt6BqWoUUWrkQlvC9d5187B7QF4CWnnuMg7cBouNXOah5uV_okdcYoKYP6WE5yhZEtsDRtoSPLcJGPWAogDOBF6BdodZNG6FvVSAfeQRtg64QxjgS2R-SzDrALJBgo2MLOiSdlgtKuw5DVF0v6VG6ihPlH8WYQdqGb8ugQ9E_j-OP2UTnndI26Q-tCuehdRuKQlJw53nlUUGlQ2_UVtsGOveAHdpYgIqR_d2ietiOv1bGlWsonY3emSC2Ics3TpnlLAU4o6yLnFXsnPTR7BtoMOb9sQLnYUPfxRa3yRul8x7LIxkxi2JnJxHSoR3A9Ug6Qus2FD-0STJJATqC0SGGlD1JOjj59er-Bmrn2RQFvOd_G44SMQKclK5budMCfuRncwP9dB5aXUd-wsYq4JZeMVAbFdYFvIXgBgOh9doieaXPkR7WupfwLABDqXokoQ2qBwR6j8PY7ky3aXVJsUdvhcE_6AfkhynQQ4-24s1CAUNA6JX32yU8K0QbHV8QovMY_NkirLyyZQs9eqhRxcGTR3zDpSg6oOAsJHdK13U6svdUJG1DhItXUOm6Ro82QqW2YR5a17x4ytchYCX1s3MhjstJ8LA9DC25QVwvd0GUF8uB9JaDIIvaqgAs08ZmTWKrImxUeKQGxNa7oWlBQT8YAx7_NmCISzj53cU___t_fndxcQl_ONuo7SS3OJzOp4ETCrinsLjneODAOWd_FfB50CUWUKoOvSqo6psKOtUX2dEU6uH89tNNQd62FRU5F8LpEj6QfKTMxMh_2DNtwUn6t0FHiZ6LV6yCprahArjBQyhbrAaDrH9w0KtyjdVza137wlqHNuqoUytHP_bx8e8_WjLfsb9_xK436sBnby1220cFUzaB0CqPYeIiSllqXKSdtir5RNtGal7ovY54Vhvd91Q3OZTDsCqNCtRJRBZ-dSYWnEjWUofz1GeosktJ5HA4SzWm1XHlviTY4CJBst6FoFcGocKotAmnIgmrleXPUhtl8Sx6NZG4HXwE4xpdirBjsr0GlCVG6Q8U8vFtR8mtAgK_C5XDwAHUUpV6zZiE7DExBe9W6RC1LSOssFUP2vnl4YL-De7gNOF_7TlF9K5Up5rUp495ZQlvVbnzHylDSuQSwD4qxvIf5aPvQir9OkAwboNeOpsyBv3pMrVKTbunmNnQor2OZbv8ituCcRFCRPSiQ64P5MC0UFSE60SnHzyqGDbOV_drNBidLeDKd85j9bMvC_jFhYhetjt5fQGViuqs8voBLRcQ9r7GHE432Dl77UIoUn9RVRVGfEQYNhklWYORyXKeac8qDHHbf3OHIZTzpsVyLSC4Nm4DvURbAgG1tsqkslekFl8PlpECq5EdTfDg_f2NK3O3Zh9ue6ywDuKfClZUvD3VR2U5A2ptEAw1XAJZvjxvjFspE5bVMu6lz3FZJ6g_ixYIAeXE4ZSybirekax5qT1iKFl16wC9d148e61JlNnflyCNUaxFL41GfMp01JePGO7kvld-fR-3Bgu4b9Ua7zwGjNwDbfVmwAI-4peY3rjiSLvBWlsebwrAWC5Pv2r_p-Mv9fpdDN5owpnakaHuW42mgmtOYZ5dqMjsovTVU0id8axPLYyXmQ-lj5vcPMJvnamoWvwEJ86TOHU8Ba80uZRHQBGwViW9ZbCOFDmeatquNtJgZKMy1E0CI9JXuRySTv0QWnqL1hN5ecTjsuKGCGVubox1NsqYkCBo7zEEeiI1zktV5eki9RIqdSEPoBQoXKUFRaXyJYpIGaFxb9NSbIioNNCtsNVUvxk7E7IS0efZle0kglhseDLOek-UTTOGbLpKftWdkoCiRBQJc22lb9bWlWs2CaFJ6nK66w13JIE_B1Jx57jstwNuS8A0ea_Kgccj8M5hlRv9VUBJ4Hbsftl9vMxaupqM50TgsNMYrrLL7ubeIvdqC6-WryEQRzE6rdViBI3hkhdOvszuogC6WP4e0gSn1kgyDgxJxDVw-8h7buY7-GWwlkSh-HJ1VghKNXB_gWZQvpIhaAn_Uj7NyB_WRBDgvaiD1WSA_oZq8dN0IiR7vHHOVNQYbxkUSNH61oohXx_ksWbv8V7zl_fgbfb9eyJHtA1JMLiQrE6_XidMWEaqqR0axB0ETS1ENibU47z-TeKUAEuKxrzRj9OsL5NRzigvq7zbvyfgFKLXa4STBMtW_BkwlqEK0iM8hOUeft4QaCb03KKiLk7T8alI3-qGcPIk6ccEntWMqeuC1Jf0zcAaKKD_GUyAbVImnNBV08GNG27Y1cwcBY2KHOepnZ-FHktd6zKZdRzCSoHbByrJe7EpsSK2REHa2XnES-SncaNLpAGuXJstMCFhqq97u5i5u_bEuW20rYgh4hJNpSDhwkfuJ58v4UeQcqqSNUbXiqdX24n3ib3Y2LzQ7acb6DCiF1pO3DsF0wqMo6Y22IZHCaNC-0f-9OOIvPk1Qd1Fgtz7USE6MvzI1efaUZigeiC9SMdW-Wpa7KUB1oOniet4AfoX0lNeLp2tdXOeYvCbixBTBp_6xqsKmTqAk3FKXGHcYML4ATRx0S6g8CK7Lna6q1BPso9pI9pnro1bfcYyhnMS58a7_lEVukESHasxpirveiY8UrxNIEjpDFG3wmoxhaUJscOQ1GRib66co0OML3B7l7Ei3KSuKbV4LM0eKyELOZVvURkKsO-JmAOPtTYmwMkt7UwT2ekcarydyp6kZEuLHpnVLN3AbN7QV2Q1wRb0ICtAVB4x9IQnVgj94Euarirpm1uMR-rBYSNKdcJE9D2y5kaZdeDMIK2S1Eu4ntqPOMn0VeKgiJocyVOWN6BhW73YzmSWmaHnFuYSIFwo5TQ1dqygGmj2pXFlpeIsDV8Sg48fiGbfnG4fBhP12R15C648WgU0KD8ng0Z4Mo7X-3WDGLvzx1Pu7owiESkRDTZe9S1WqU8zGx0oS0SyCzH6CmkK_P2rf4PbOyGYQ3ohNftaETEwciwJJWdqMJWmR6MsC1QKHfAEMOAVGdclwXZcBuVEFmakkBJuoFgUsY8kwtV4bpTCl_75vaEm9oMz2KUznRU22hL8TZuzJFPz9QOzyEu44uFpZzChY4B74NRul_QnyahkPNKQCZK3fuhHbkFkuR58GO0ogV4Ono3LdMruDCrtR6V57JT55OoF0UMPHmHBp8Mcv_U8N7W6A0D7IMXKJ5WpdIUNsWBjGa80qRvHk82TdxUN_r8qs86lpoBb5r9uUFUJ7wXslaczOCm1J6e8hUdboT85JYzRuipAp2I5zrlsyq3sA5VWjVfdvMwnadM8Ii92ilZAidusAx2plM5WOnEGtVFN4NM1wiAy3ESECad6hLlJpVpsgmG0ykEj7BBFIfRENoyQd4rsMtsX3k7kPW7XcSyarLQ73uMw5UDfD7LEnO62nB2ecP6ci3_OxTOHUNWBEDpYHJ8O5tKZFwSz0avzN84YTXcmHs-Se1cE6CDz6ur6mtsofwJrxD5A_oBq8CqdwEg13TFKezOVx0ZzBeFJP43kCh7QR10qA3854woanUE6f9pjPViUnRQ8gkhw7h8fdDowp6gbS0D4q-sfCM9rV5FevFWVEHUCOT5ula--owMho6uzEo2hUylWXNKT_h7A0IgXxy6_hA-54YRIxvszPbTwFzq8oomE2MjAuykeAxKJcbV_LuJRmsxK2SpcgkeKw_4L-YDpnwL-73_5jY9Zx1F7sy0gYiDUlI7vya1jIIBqaHYSRBSVb5DGkxoxShWvcDU08KBxAyd_OgU5WI8tdks4HFCd6s_L42F2RUo_t1p_HvQLq3UGQHcUPqX56o2ZPRKSYnPsykTQUYnmQxY-zW6LWYiP03ZBbjoLRPJCn3ZNKSGnmPleQiDul7rd7ChUzjiIi5aykzvoyT1vHUAZj6raErkUxos2OpzOmUEdRcg9Km9332YUjRJkJhEFF2WOts0xMM7At8oBKxuJgWg7utXAW9IozAwRHQCP91RaHRNXFnpPdxL2TRWI-a74-NwNsSQlT5xXthGCtCCEnQ6E6KTICLUXCmicqTKJl9H1RLOwM7ask14tpsRb2B0YFhBKZWSez0xkcAm1sPxsLxmjl9yddDonSitT15AhwgutQATlcjoE8_n2I7j-rutVGfmg4BHaeXzH69tyKfT-hbmU5_YQMIanGgZd16IGp2hIFJI2FBk-yBl9IZdBaJJLVlc8V9TGOR_OufYlRCPRk7IvtIh5IvgNPV9tKbF1puIbU2VURGCF_QE2tSlCArJQ6hq8P2WB7N7zzxC1Mfxu5RWTOKo_imOYWRl1pPY06pnxw1zXXUcopqOzdBVpJHyZYqc6n6SGyel7sgJHucfE0R-xBJPXfPcuBZiE4J4jk1GeGz_KvqQWU2-4ylziU7FzADOnSR9C51xszfZQQKjSS8lMp_XH8d4eXDwWKnlTLXCUP5PlJmjDebnmJ0yi9GZaVZdPo97d_UU5bcgbzpSLXvdhvGgzMyQ79hlqFtCbIaQTvToRuSlgZzD3u0nH-UA3a7jB73iWdNrSeyQEEJZw2K_PmZGejrB2qL6x299-ujl21-X2DlbKF7ODih1Xy9Rsuo3EXFbBmH_8CmNZ5NM0Zlq92Y7EOa0CtbJRhW26iFc7G_fO7NK4S4lcMj0rq0lMjYLQSE4br5QPz-jIHxO1LHAsjdQ9xc3JeAmMTqD7wfBoF-ECbu_o1sP85s3cEIlQ4xuo3Fv5eiLDj1TP-FCcGUS2VirKunQ2VTm-ZJFYwVTjZ2P_SvkJsJ4yBEvgG7_4JSbyokX4gJXGB2XuW-X70dRsZI6xQSfXF_knY4knQN8zeqV9aSQ-7pWUKXzCf-eceRSdPznHB5eElxpPr0E3BF2mg4YZJyizAV_Uvf_-z5zP47GRbUK-tRoEpKZT19mtut1tmk_v0m1hPoG9MsGla3Qyuki2ssPSn3U93sVa7t36JqGxrpm_5gQhyWas1yPtnGcJZOmnwzxbaWqadJzM9wBl8Jzzp0fkMuNlqGStZLvaYELNU6SY7ngk803gYpFLOd8wU3JkTwVXCnr6wbnS63I99EW-CsvMcua_-f4C1kNQRvzCRD-xkxJJvhM4KzMBealVo0tUNmfmI1hj2o5IHK9s5Tp4UF5Lz6AAoiGzaaPZ5sfpYtYBWJAiWfYa_6qGSrtnk2x2ePE1yKE7hCgZxEgWFzM6K0ymsQQm02O6kyOojxbNCEiKjqVbrHQpkJqsbfZwwId06yBOvs9MA9S4YeRP6lb5e_BIt2KPRO8PU-H7OcY5rAaNDB7DYCgGuZTKXbQi4cHdnVeqgaPetJznm2_w7kbySkDpRP90dYh1Wn4OS5Ab_WVLc5bEFAcCGOfWQy8WoDm_OG66Y5Hw13_8Pw) · Fingerprint `a6596e`
 
 **Team**: Jaden Mayoff, Christopher Cardoza · **Total**: 135 / 130
 
@@ -142,6 +142,9 @@ stateDiagram-v2
     Idle --> Attack: Player within attack range
     Attack --> Walk: Attack finishes
 
+    Attack --> Staggered: Attack parried
+    Staggered --> Idle: Stagger ends
+
     Idle --> Hurt: Takes damage
     Walk --> Hurt: Takes damage
     Attack --> Hurt: Attack interrupted
@@ -151,6 +154,7 @@ stateDiagram-v2
     Walk --> Dead: HP reaches 0
     Attack --> Dead: HP reaches 0
     Hurt --> Dead: HP reaches 0
+    Staggered --> Dead: HP reaches 0
 
     Dead --> [*]
 ```
@@ -161,9 +165,9 @@ stateDiagram-v2
 
 | Thing with types | Base class | Subclasses | What the base class shares |
 | --- | --- | --- | --- |
-| Playable character | `Player` | `Knight`, `KnightTemplar` | Movement, health, stamina, blocking, sprite-flipping, attack logic, and damage handling. Subclasses override stats and heavy-attack hitboxes. |
-| Enemy | `Enemy` | At least 2 enemy subclasses (names TBD) | Health, lane-tracking, movement, hurt logic, damage handling, and shared enemy state behaviour. |
-| Boss | `Enemy` (if inherited) | `DemonBoss` | Common enemy behaviour, with additional phase transitions, telegraphed attacks, and boss-specific stats. |
+| Playable character | `Player` | `Knight`, `KnightTemplar` | Movement, health, stamina, blocking, parrying, sprite-flipping, attack logic, and damage handling. Subclasses set their own stats, attack sets, and block images. |
+| Enemy | `Enemy` | `GreatswordSkeleton`, `ArmoredOrc`, `RosterEnemy` | Health, lane-slot steering, attacks, hurt and stagger logic, souls dropped, and shared enemy state behaviour. `RosterEnemy` builds the 21 wave enemies from config data. |
+| Boss | `Enemy` | `DemonBoss` | Common enemy behaviour, with additional phase transitions, telegraphed attacks, and boss-specific stats. |
 
 ## 🧵 Wireframes
 
@@ -191,7 +195,9 @@ and [Tiny RPG Character Asset Pack 02](https://zerie.itch.io/tiny-rpg-character-
 
 ### 🔊 Sounds
 
-- The sound effects and music come from [Dark Fantasy Souls-like](https://mauriciopazp.itch.io/dark-fantasy-soulslike-sfx-pack) by Mauricio Paz.
+- The music comes from [Dark Fantasy Souls-like](https://mauriciopazp.itch.io/dark-fantasy-soulslike-sfx-pack) by [Gomo Sounds](https://gomosounds.com). The pack's sounds are AI-generated.
+- The sound effects come from [Pixabay](https://pixabay.com/sound-effects/) under the [Pixabay Content License](https://pixabay.com/service/license-summary/), mostly by [Dragon Studio](https://pixabay.com/users/dragon-studio-38165424/).
+- Some sounds (enemy death, player hurt and death, guard break, and the UI sounds) are the sounds above played at a different pitch in code.
 
 ## 📦 Code Packages
 
