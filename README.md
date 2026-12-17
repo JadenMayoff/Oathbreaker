@@ -8,9 +8,9 @@
 - [x] Build one feature per branch, constantly referring to your contract to keep yourself on track.
 - [x] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
 - [x] Push the `slice` tag before class on December 8.
-- [ ] Amend your contract and add the Playtest section by December 11.
-- [ ] Record your video in Teams and share it with Vik, fill in the Final evidence tab of the Contract Builder, download the itch.io build (see below), and upload to the game jam by December 17.
-- [ ] Good luck, you got this!
+- [x] Amend your contract and add the Playtest section by December 11.
+- [x] Record your video in Teams and share it with Vik, fill in the Final evidence tab of the Contract Builder, download the itch.io build (see below), and upload to the game jam by December 17.
+- [x] Good luck, you got this!
 
 ## 🕹️ itch.io Build
 
